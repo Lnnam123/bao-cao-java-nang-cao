@@ -26,18 +26,30 @@
 % Thân bài cỡ 13pt: lớp tài liệu đặt 12pt rồi phóng phông lên 1,08 lần,
 % vì lớp book không có tuỳ chọn 13pt.
 \IfFontExistsTF{Noto Sans}{%
-  \setmainfont{Noto Sans}[Scale=1.08, Ligatures=TeX,
+  \setmainfont{Noto Sans}[Scale=1.05, Ligatures=TeX,
                           BoldFont={Noto Sans Bold}, ItalicFont={Noto Sans Italic}]
-  \setsansfont{Noto Sans}[Scale=1.08, Ligatures=TeX, BoldFont={Noto Sans Bold}]
+  \setsansfont{Noto Sans}[Scale=1.05, Ligatures=TeX, BoldFont={Noto Sans Bold}]
 }{%
-  \setmainfont{Latin Modern Roman}[Scale=1.08, Ligatures=TeX]
-  \setsansfont{Latin Modern Sans}[Scale=1.08, Ligatures=TeX]
-  \PackageWarning{dau}{Khong tim thay phong Noto Sans, dung phong mac dinh}%
+  \IfFontExistsTF{Segoe UI}{%
+    \setmainfont{Segoe UI}[Scale=1.02, Ligatures=TeX,
+                           BoldFont={Segoe UI Bold}, ItalicFont={Segoe UI Italic},
+                           BoldItalicFont={Segoe UI Bold Italic}]
+    \setsansfont{Segoe UI}[Scale=1.02, Ligatures=TeX,
+                           BoldFont={Segoe UI Bold}, ItalicFont={Segoe UI Italic},
+                           BoldItalicFont={Segoe UI Bold Italic}]
+  }{%
+    \setmainfont{Latin Modern Sans}[Scale=1.05, Ligatures=TeX]
+    \setsansfont{Latin Modern Sans}[Scale=1.05, Ligatures=TeX]
+  }%
 }
 \IfFontExistsTF{Noto Sans Mono}{%
-  \setmonofont{Noto Sans Mono}[Scale=0.92]
+  \setmonofont{Noto Sans Mono}[Scale=0.90]
 }{%
-  \setmonofont{Latin Modern Mono}[Scale=0.98]
+  \IfFontExistsTF{Consolas}{%
+    \setmonofont{Consolas}[Scale=0.90]
+  }{%
+    \setmonofont{Latin Modern Mono}[Scale=0.95]
+  }%
 }
 
 % ---------- Toán & ký tự unicode ------------------------------------
@@ -251,11 +263,20 @@
   \fancyhf{}%
   \renewcommand{\headrulewidth}{0.6pt}%
   \renewcommand{\headrule}{\hbox to\headwidth{\color{daugold}\leaders\hrule height \headrulewidth\hfill}}%
-  \fancyhead[L]{\footnotesize\color{gray500}\nouppercase{\leftmark}}%
-  \fancyhead[R]{\footnotesize\color{gray500}\@rname}%
+  \fancyhead[L]{\footnotesize\itshape\color{gray500}\nouppercase{\leftmark}}%
+  \fancyhead[R]{\footnotesize\itshape\color{gray500}\@rshort}%
   \fancyfoot[L]{\footnotesize\color{gray500}\@stuname\ifx\@stunameB\empty\else, \@stunameB\fi{} \textperiodcentered{} \@smssv\ifx\@smssvB\empty\else, \@smssvB\fi}%
   \fancyfoot[R]{\footnotesize\color{gray500}\thepage}%
   \renewcommand{\chaptermark}[1]{\markboth{Chương \thechapter.\ ##1}{}}%
+  \fancypagestyle{plain}{%
+    \fancyhf{}%
+    \renewcommand{\headrulewidth}{0.6pt}%
+    \renewcommand{\headrule}{\hbox to\headwidth{\color{daugold}\leaders\hrule height \headrulewidth\hfill}}%
+    \fancyhead[L]{\footnotesize\itshape\color{gray500}\nouppercase{\leftmark}}%
+    \fancyhead[R]{\footnotesize\itshape\color{gray500}\@rshort}%
+    \fancyfoot[L]{\footnotesize\color{gray500}\@stuname\ifx\@stunameB\empty\else, \@stunameB\fi{} \textperiodcentered{} \@smssv\ifx\@smssvB\empty\else, \@smssvB\fi}%
+    \fancyfoot[R]{\footnotesize\color{gray500}\thepage}%
+  }%
 }
 \makeatletter
 \makeatletter
@@ -298,6 +319,8 @@
 
 \newcommand{\@rname}{BÁO CÁO ĐỒ ÁN TRÍ TUỆ NHÂN TẠO}
 \newcommand{\crname}[1]{\renewcommand{\@rname}{#1}}
+\newcommand{\@rshort}{\@rname}
+\newcommand{\crshort}[1]{\renewcommand{\@rshort}{#1}}
 
 \newcommand{\@smonhoc}{Học phần AIP202 \textperiodcentered{} 2 tín chỉ}
 \newcommand{\cmonhoc}[1]{\renewcommand{\@smonhoc}{#1}}
@@ -307,6 +330,9 @@
 
 \newcommand{\@splace}{Đà Nẵng}
 \newcommand{\csplace}[1]{\renewcommand{\@splace}{#1}}
+
+\newcommand{\@sngaynop}{ngày \dots{} tháng \dots{} năm \dots}
+\newcommand{\cngaynop}[1]{\renewcommand{\@sngaynop}{#1}}
 
 % Lệnh công khai để gọi lại thông tin trong các file chương.
 % Trong file chương thì ký tự @ không dùng được, nên phải đi qua các
@@ -441,6 +467,32 @@
 #2\\[1.8cm]
 \upshape\bfseries #1
 \end{minipage}}
+
+% Ô ký tên ngang cho nhóm 2 sinh viên (theo mẫu báo cáo chuẩn khoa CNTT)
+\newcommand{\okytenNhom}[1][Sinh viên thực hiện]{%
+\begin{flushright}
+\begin{minipage}[t]{0.56\textwidth}
+\centering
+{\itshape \@splace, \@sngaynop}\\[3pt]
+{\bfseries #1}\\[1.9cm]
+\begin{tabular}{@{}P{0.48\linewidth}@{\hspace{0.04\linewidth}}P{0.48\linewidth}@{}}
+\bfseries \@stuname & \bfseries \@stunameB
+\end{tabular}
+\end{minipage}
+\end{flushright}}
+
+% Khung nhận xét và chấm điểm của giảng viên hướng dẫn (Phụ lục C)
+\newcommand{\khungnhanxetgvhd}{%
+\noindent\begin{tcolorbox}[enhanced, colback=white, colframe=gray500,
+  borderline={0.7pt}{0pt}{gray500, dashed}, boxrule=0pt, arc=4pt,
+  left=12pt, right=12pt, top=12pt, bottom=14pt]
+{\itshape\color{gray500}(Phần dành cho giảng viên hướng dẫn ghi nhận xét và đánh giá kết quả bài tập lớn)}\\[4.2cm]
+\begin{tabular}{@{}p{0.48\linewidth}@{\hspace{0.04\linewidth}}p{0.48\linewidth}@{}}
+  \textbf{Điểm số:} \dotfill & \centering\itshape \@splace, ngày \dots{} tháng \dots{} năm 2026\tabularnewline[4pt]
+  \textbf{Bằng chữ:} \dotfill & \centering\bfseries Giảng viên hướng dẫn\tabularnewline[1.8cm]
+  & \centering\bfseries \@sSupervise\tabularnewline
+\end{tabular}
+\end{tcolorbox}}
 \makeatletter
 % Dòng chấm chấm chiếm trọn bề ngang, dùng \hbox to \linewidth để không
 % sinh cảnh báo underfull.

@@ -1,95 +1,199 @@
-% ---------------------------------------------------------------------
-%  CHƯƠNG 4 — CÀI ĐẶT VÀ THỬ NGHIỆM
-% ---------------------------------------------------------------------
+% !TEX root = ../do-an.tex
+% =====================================================================
+%  CHƯƠNG 4: CÀI ĐẶT VÀ THỬ NGHIỆM
+% =====================================================================
 \chapter{Cài đặt và thử nghiệm}
-\label{ch:caidat}
+\label{chap:caidat}
 
 \begin{muctieu}
-Chương này mô tả môi trường triển khai, các thành phần chính kèm mã nguồn
-minh hoạ, và giao diện demo của hệ thống.
+Mô tả môi trường triển khai thực tế, trình bày các thành phần chính kèm đoạn mã nguồn cốt lõi cho từng kỹ thuật bắt buộc của học phần AJP20101, mô tả giao diện vận hành và tổng hợp kết quả kiểm thử tự động 54 ca kiểm thử JUnit 5.
 \end{muctieu}
 
 \section{Môi trường triển khai}
 
-\begin{chuy}
-\goiy{ghi rõ cấu hình phần cứng, hệ điều hành và phiên bản phần mềm để người
-khác tái lập được kết quả. Kèm cả đường dẫn kho \code{git} chứa mã nguồn.}
-\end{chuy}
+Toàn bộ mã nguồn (35 tệp \code{.java} thuộc \code{src/} và \code{test/}) được biên dịch, thực thi và kiểm thử trên môi trường thực tế:
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item \textbf{Phần cứng:} Máy tính cá nhân kiến trúc x64 (CPU đa nhân Intel Core i5 / AMD Ryzen tương đương, RAM $\ge 8$ GB).
+  \item \textbf{Hệ điều hành:} Microsoft Windows 64-bit (PowerShell / Command Prompt).
+  \item \textbf{Nền tảng thực thi:} Java JDK 21 LTS (biên dịch \code{javac -encoding UTF-8}).
+  \item \textbf{Khung kiểm thử tự động:} JUnit 5 Platform Console Standalone 1.10.2~\cite{JUnit5Guide}, thực thi qua kịch bản \code{kiemthu.bat} / \code{scripts/kiemthu.ps1} và tự động ghi nhật ký UTF-8 ra \code{docs/ket-qua-kiem-thu.txt}.
+  \item \textbf{Dữ liệu thử nghiệm mẫu:} Tệp \code{data/danh-sach-lop.csv} định dạng CSV chuẩn UTF-8 (hỗ trợ danh sách lớp tùy biến; trong kịch bản demo thực nghiệm nạp 2 sinh viên của nhóm: \code{2451220077} và \code{2451220001}).
+  \item \textbf{Quản lý mã nguồn:} Git / GitHub (15 commits công khai trên nhánh \code{main}) tại \url{https://github.com/Lnnam123/project-diem-danh-sinh-vien-qua-mang-noi-bo}.
+\end{itemize}
 
-\begin{mau}
-Hệ thống được phát triển và thử nghiệm trên máy tính cá nhân với CPU Intel
-Core i5, RAM 8~GB, hệ điều hành Windows 11 và Python 3.11 cùng các thư viện
-đã nêu ở Bảng~\ref{tab:congcu}. Mã nguồn được quản lý bằng \code{git} và đặt
-tại kho \url{https://github.com/tencuaem/ten-do-an}.
-\end{mau}
+\section{Các thành phần chính và mã nguồn cốt lõi}
 
-\section{Các thành phần chính}
+\subsection{Máy chủ TCP đa luồng và bể luồng (\texorpdfstring{\code{ExecutorService}}{ExecutorService})}
 
-\begin{chuy}
-\goiy{trình bày những đoạn mã quan trọng nhất như tiền xử lý, huấn luyện,
-dự đoán. Chỉ đưa phần cốt lõi, không dán toàn bộ mã nguồn vào thân báo cáo;
-mã dài để ở phụ lục. Comment trong code viết bằng tiếng Anh theo quy ước của
-khoa.}
-\end{chuy}
+Trong lớp học có hàng chục sinh viên gửi điểm danh gần như cùng thời điểm. Lớp \code{DiemDanhServer} mở cổng TCP (mặc định \code{8888}) và khởi tạo bể luồng cố định qua \code{Executors.newFixedThreadPool(15)} để giao từng kết nối cho một tác vụ \code{ClientHandler} cài đặt \code{Runnable}~\cite{Goetz2006}. Cách làm này vừa ngăn chặn tắc nghẽn luồng chính, vừa tránh nguy cơ sinh quá nhiều luồng khi số kết nối tăng đột biến. Bên trong \code{ClientHandler}, toàn bộ \code{Socket}, \code{BufferedReader} và \code{PrintWriter} (bật \code{autoFlush = true}) được đặt trong \code{try-with-resources} để đóng tự động sau mỗi lượt xử lý.
 
-Mã nguồn~\ref{lst:train} minh hoạ bước vec-tơ hoá và huấn luyện mô hình.
-
-\begin{lstlisting}[language=Python, caption={Huấn luyện mô hình phân lớp cảm xúc.}, label={lst:train}]
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import Pipeline
-
-# Build a pipeline: TF-IDF features feed a logistic regression classifier
-model = Pipeline([
-    ("tfidf", TfidfVectorizer(ngram_range=(1, 2), min_df=2)),
-    ("clf", LogisticRegression(max_iter=1000)),
-])
-
-# Fit the model on the training split only
-model.fit(X_train, y_train)
+\begin{lstlisting}[language=Java, caption={Vòng lặp chấp nhận kết nối TCP và giao cho bể luồng (\code{DiemDanhServer.java}).}]
+this.serverSocket = new ServerSocket(port);
+this.threadPool = Executors.newFixedThreadPool(15);
+this.isRunning = true;
+this.listenerThread = new Thread(() -> {
+    while (isRunning && !serverSocket.isClosed()) {
+        try {
+            Socket clientSocket = serverSocket.accept();
+            threadPool.submit(new ClientHandler(clientSocket, service));
+        } catch (IOException e) { if (!isRunning) break; }
+    }
+}, "DiemDanhServer-Listener");
 \end{lstlisting}
 
-Mã nguồn~\ref{lst:predict} minh hoạ hàm dự đoán dùng cho giao diện web.
-
-\begin{lstlisting}[language=Python, caption={Hàm dự đoán cảm xúc cho một câu.}, label={lst:predict}]
-def predict_sentiment(text):
-    # Return the predicted label together with its confidence score
-    label = model.predict([text])[0]
-    confidence = model.predict_proba([text]).max()
-    return label, round(float(confidence), 3)
+\begin{lstlisting}[language=Java, caption={Đọc/ghi luồng UTF-8 và giải phóng tài nguyên an toàn (\code{ClientHandler.java}).}]
+try (socket;
+     BufferedReader in = new BufferedReader(
+         new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+     PrintWriter out = new PrintWriter(
+         new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8), true)) {
+    String clientIP = socket.getInetAddress().getHostAddress();
+    String line = in.readLine();
+    if (line != null) out.println(xuLyYeuCau(line, clientIP));
+}
 \end{lstlisting}
 
-\section{Giao diện và demo}
+\subsection{Đồng bộ hóa, chống trùng mã sinh viên và chống gửi hộ IP}
 
-\begin{chuy}
-\goiy{chèn ảnh chụp màn hình giao diện chính. Đặt file ảnh vào thư mục
-\code{hinh/}, rồi bỏ dấu phần trăm ở dòng \code{includegraphics} bên dưới và
-xoá khung giữ chỗ.}
-\end{chuy}
+\code{DiemDanhService} dùng \code{ConcurrentHashMap<String, SinhVien>} để tra cứu danh sách lớp trong $O(1)$ và \code{Set<String> setMaSVCoMat = ConcurrentHashMap.newKeySet()} để chống trùng lặp nguyên tử. Chức năng mở rộng \code{F14} trong \code{ChongGianLanService} sử dụng \code{ConcurrentHashMap<String, String> ipToMaSVMap} cùng \code{putIfAbsent} trong phương thức \code{synchronized}, đồng thời chuẩn hóa địa chỉ loopback IPv6 (\code{::1}, \code{0:0:0:0:0:0:0:1}) về \code{127.0.0.1}. Nếu cùng một sinh viên gửi lại từ cùng IP thì hệ thống không báo nhầm gian lận mà chuyển sang thông báo ``Đã điểm danh''.
+
+\begin{lstlisting}[language=Java, caption={Kiểm soát chống gửi hộ điểm danh theo địa chỉ IP (\code{ChongGianLanService.java}).}]
+if (ip.equals("0:0:0:0:0:0:0:1") || ip.equals("::1")) ip = "127.0.0.1";
+String svDaDung = ipToMaSVMap.putIfAbsent(ip, sv);
+if (svDaDung == null) return new KetQua.ThanhCong("Valid IP", ip);
+if (svDaDung.equalsIgnoreCase(sv)) return new KetQua.ThanhCong("Same student", ip);
+return new KetQua.ThatBai("Duplicate IP detected: " + ip, "GIAN_LAN_IP");
+\end{lstlisting}
+
+\subsection{Luồng hẹn giờ tự đóng phiên và \texorpdfstring{\code{java.time}}{java.time}}
+
+\code{PhienManager} kết hợp cờ \code{volatile boolean isDangMo} với khóa \code{synchronized} và \code{ScheduledExecutorService} để lập lịch tự động đóng phiên khi hết thời lượng. Đối tượng \code{ScheduledFuture<?>} được lưu lại để gọi \code{cancel(false)} khi giảng viên chủ động đóng phiên sớm, tránh tác vụ hẹn giờ chạy thừa. Thời điểm mở và hạn kết thúc phiên được biểu diễn bằng \code{LocalDateTime} trong gói \code{java.time}.
+
+\begin{lstlisting}[language=Java, caption={Lập lịch luồng hẹn giờ tự động đóng phiên (\code{PhienManager.java}).}]
+this.scheduledFuture = scheduler.schedule(() -> {
+    synchronized (PhienManager.this) {
+        if (isDangMo && phienHienTai != null) {
+            isDangMo = false;
+            phienHienTai = new PhienDiemDanh(phienHienTai.maPhien(),
+                phienHienTai.thoiGianMo(), phienHienTai.thoiLuongPhut(),
+                TrangThaiPhien.DA_DONG);
+        }
+    }
+    if (onTimeout != null) onTimeout.run();
+}, thoiLuong, unit);
+\end{lstlisting}
+
+\subsection{Thống kê Streams API và phân tích giao thức bằng \texorpdfstring{\code{switch expression}}{switch expression}}
+
+\code{ThongKeService} khai thác Java Streams API để lọc danh sách sinh viên vắng mặt (\code{F09}) và lọc danh sách cảnh báo chuyên cần cả kỳ có tỷ lệ vắng $\ge 20\%$ (\code{F15}) mà không làm thay đổi tập dữ liệu gốc. Trong khi đó, \code{ProtocolParser} áp dụng \code{switch expression} kết hợp ngoại lệ tự định nghĩa \code{GiaoThucException} để phân tách lệnh rõ ràng, ngắn gọn.
+
+\begin{lstlisting}[language=Java, caption={Lọc danh sách vắng và cảnh báo chuyên cần bằng Streams (\code{ThongKeService.java}).}]
+// F09: Filter absent students and sort by student ID
+public List<SinhVien> locDanhSachVang(Collection<SinhVien> dsLop, Set<String> coMat) {
+    return dsLop.stream()
+            .filter(sv -> !coMat.contains(sv.maSV()))
+            .sorted(Comparator.comparing(SinhVien::maSV))
+            .toList();
+}
+// F15: Filter warning students (absence >= 20%), sort descending
+return mapSV.values().stream()
+        .map(sv -> buildCanhBao(sv, danhSachCacBuoi))
+        .filter(cb -> cb.tiLeVang() >= nguongTiLeVang)
+        .sorted(Comparator.comparing(CanhBaoChuyenCan::tiLeVang).reversed()
+                .thenComparing(CanhBaoChuyenCan::maSV))
+        .toList();
+\end{lstlisting}
+
+\begin{lstlisting}[language=Java, caption={Phân tích lệnh giao thức bằng \code{switch expression} (\code{ProtocolParser.java}).}]
+return switch (cmd) {
+    case "DIEMDANH" -> {
+        if (tokens.length < 3)
+            throw new GiaoThucException("DIEMDANH requires <maPhien> <maSV>");
+        yield new RequestCommand("DIEMDANH", tokens[1].strip(), tokens[2].strip());
+    }
+    case "STATUS" -> new RequestCommand("STATUS", tokens.length > 1 ? tokens[1] : "", "");
+    case "PING"   -> new RequestCommand("PING", "", "");
+    default -> throw new GiaoThucException("Unsupported command: " + cmd);
+};
+\end{lstlisting}
+
+\section{Giao diện điều khiển Giảng viên và Máy khách Sinh viên}
+
+Hệ thống cung cấp hai ứng dụng dòng lệnh chuẩn UTF-8:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Bảng điều khiển Giảng viên (\code{TeacherConsoleUI}):} Khởi động đồng thời \code{DiemDanhServer} trên cổng \code{8888} và cung cấp thực đơn 7 lựa chọn (\code{0--6}): (1) Nạp danh sách lớp từ CSV, (2) Mở phiên điểm danh kèm thời lượng phút, (3) Đóng phiên thủ công, (4) Xem thống kê buổi học hiện tại và danh sách vắng mặt, (5) Xuất bảng kết quả buổi học ra tệp CSV, (6) Thống kê chuyên cần cả kỳ \& cảnh báo sinh viên vắng $\ge 20\%$, và (0) Thoát và dừng máy chủ an toàn.
+  \item \textbf{Ứng dụng Máy khách Sinh viên (\code{StudentClient}):} Hỗ trợ hai chế độ linh hoạt: truyền trực tiếp 4 tham số dòng lệnh (\code{<IP> <Port> <MaPhien> <MaSV>}) hoặc chạy chế độ tương tác nhập từng trường từ bàn phím và nhận phản hồi tức thì từ máy chủ.
+\end{itemize}
+
+Quá trình vận hành thực tế giữa \code{TeacherConsoleUI} và \code{StudentClient} được minh họa qua chuỗi Hình~\ref{fig:demo-server-1} đến Hình~\ref{fig:demo-server-3}: giảng viên khởi động máy chủ trên cổng \code{8888}, nạp tệp \code{data/danh-sach-lop.csv}, mở phiên \code{P01} (thời lượng 2 phút); sinh viên \code{2451220077} kết nối gửi điểm danh thành công qua TCP; sau đó giảng viên đóng phiên, xem thống kê buổi (có mặt 50\%, vắng 1 sinh viên \code{2451220001}), xuất tệp \code{ketqua-P01.csv} và chạy thống kê chuyên cần cả kỳ (F15) phát hiện cảnh báo sinh viên vắng $\ge 20\%$.
 
 \begin{figure}[H]
-\centering
-% Bỏ dấu % ở dòng dưới và thay ten-anh.png bằng ảnh thật của em
-% \includegraphics[width=0.8\textwidth]{ten-anh.png}
-\fbox{\begin{minipage}[c][5cm][c]{0.8\textwidth}\centering
-  \itshape\color{gray500}[Chèn ảnh chụp màn hình giao diện demo tại đây]
-\end{minipage}}
-\caption{Giao diện web cho phép nhập câu và xem kết quả dự đoán.}
-\label{fig:demo}
+  \centering
+  \includegraphics[width=0.92\linewidth]{demo-server-1.jpg}
+  \caption{Khởi động máy chủ TCP cổng 8888, nạp danh sách lớp CSV và mở phiên điểm danh \code{P01} trên \code{TeacherConsoleUI}.}
+  \label{fig:demo-server-1}
 \end{figure}
 
-\section{Kiểm thử}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{demo-client.jpg}
+  \caption{Máy khách \code{StudentClient} gửi mã phiên \code{P01} và mã sinh viên \code{2451220077} điểm danh thành công qua TCP.}
+  \label{fig:demo-client}
+\end{figure}
 
-\begin{chuy}
-\goiy{nêu cách em kiểm tra hệ thống chạy đúng: các ca kiểm thử đã chạy, dữ
-liệu biên đã thử, lỗi đã phát hiện và cách khắc phục. Một bảng ca kiểm thử
-ngắn cũng đủ và rất được đánh giá cao.}
-\end{chuy}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{demo-server-2.jpg}
+  \caption{Đóng phiên điểm danh, xem báo cáo thống kê buổi học (mục 4) và xuất tệp \code{ketqua-P01.csv} (mục 5).}
+  \label{fig:demo-server-2}
+\end{figure}
 
-\begin{mau}
-Hệ thống được kiểm thử với ba nhóm ca. Nhóm một là câu ngắn rõ sắc thái,
-nhóm hai là câu dài nhiều mệnh đề, nhóm ba là dữ liệu biên gồm chuỗi rỗng,
-chuỗi chỉ có ký tự đặc biệt và chuỗi rất dài. Ở nhóm ba, hệ thống ban đầu
-báo lỗi với chuỗi rỗng; lỗi được khắc phục bằng cách kiểm tra đầu vào trước
-khi gọi mô hình.
-\end{mau}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\linewidth]{demo-server-3.jpg}
+  \caption{Thống kê chuyên cần cả kỳ phát hiện cảnh báo sinh viên vắng $\ge 20\%$ (mục 6) và dừng hệ thống an toàn (mục 0).}
+  \label{fig:demo-server-3}
+\end{figure}
+
+\section{Kiểm thử hệ thống tự động với 54 test cases JUnit 5}
+
+Nhóm tiến hành xác minh toàn diện 5 kịch bản vận hành thực tế (điểm danh hợp lệ qua TCP; chống trùng và kiểm lỗi sai phiên/sai mã SV; chặn gửi hộ 1 IP -- 1 SV; tự đóng phiên theo hẹn giờ và hủy hẹn giờ khi đóng sớm; đồng thời nhiều luồng và xuất/đọc báo cáo CSV). Kịch bản \code{kiemthu.bat} biên dịch 35 tệp nguồn và chạy tự động 10 lớp kiểm thử (13 containers, \textbf{54 test cases}), đạt tỷ lệ \textbf{54/54 thành công (100\%)} trong \textbf{3.744 ms} (lưu tại \code{docs/ket-qua-kiem-thu.txt}). Chi tiết kết quả được trình bày tại Bảng~\ref{tab:ket-qua-kiem-thu} và minh họa trực tiếp ở Hình~\ref{fig:demo-junit-1} và Hình~\ref{fig:demo-junit-2}.
+
+\begin{table}[H]
+\centering
+\caption{Tổng hợp kết quả kiểm thử tự động hệ thống bằng JUnit 5.}
+\label{tab:ket-qua-kiem-thu}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{} l c >{\raggedright\arraybackslash}X c @{}}
+\toprule
+\textbf{Lớp kiểm thử} & \textbf{Số ca test} & \textbf{Mục tiêu kiểm thử \& Trường hợp biên} & \textbf{Kết quả} \\
+\midrule
+\code{SinhVienTest} & 4 & Khởi tạo, cắt khoảng trắng, \code{null}, hợp đồng \code{equals}/\code{hashCode} (F01) & \textcolor{agentragreen}{\textbf{100\% ĐẠT}} \\
+\code{PhienDiemDanhTest} & 7 & Thời lượng $\le 0$, dữ liệu rỗng, tính giờ kết thúc, kiểm hiệu lực (F01) & \textcolor{agentragreen}{\textbf{100\% ĐẠT}} \\
+\code{LuotDiemDanhTest} & 3 & Khởi tạo hợp lệ, trường rỗng/\code{null}, bình đẳng bản ghi (F01) & \textcolor{agentragreen}{\textbf{100\% ĐẠT}} \\
+\code{CsvStorageServiceTest} & 7 & Đọc CSV UTF-8, thiếu cột, trùng mã SV, file rỗng, xuất \& đọc lịch sử (F02, F11, F15) & \textcolor{agentragreen}{\textbf{100\% ĐẠT}} \\
+\code{PhienManagerTest} & 7 & Mở/đóng phiên, hẹn giờ tự đóng \code{onTimeout}, hủy hẹn giờ khi đóng sớm (F03, F04) & \textcolor{agentragreen}{\textbf{100\% ĐẠT}} \\
+\code{DiemDanhServiceTest} & 7 & Chống trùng mã SV, kiểm thử đa luồng đồng thời, chống gửi hộ IP (F05, F14) & \textcolor{agentragreen}{\textbf{100\% ĐẠT}} \\
+\code{ProtocolParserTest} & 7 & \code{DIEMDANH}, \code{STATUS}, \code{PING}, thiếu tham số, lệnh rỗng/không hỗ trợ (F06) & \textcolor{agentragreen}{\textbf{100\% ĐẠT}} \\
+\code{NetworkIntegrationTest} & 4 & Kết nối Socket TCP thật, gửi thành công, sai cổng, phiên chưa mở (F07, F08) & \textcolor{agentragreen}{\textbf{100\% ĐẠT}} \\
+\code{ThongKeServiceTest} & 6 & Lọc vắng, lớp đủ 100\%/vắng 100\%, sĩ số 0, cảnh báo vắng $\ge 20\%$ (F09, F10, F15) & \textcolor{agentragreen}{\textbf{100\% ĐẠT}} \\
+\code{TeacherConsoleUITest} & 2 & Hiển thị menu, mở phiên, xem thống kê, đóng phiên và thoát an toàn (F12) & \textcolor{agentragreen}{\textbf{100\% ĐẠT}} \\
+\midrule
+\textbf{TỔNG CỘNG (10 lớp)} & \textbf{54} & \textbf{Bao phủ F01--F15, tổng thời gian chạy: 3.744 ms} & \textcolor{agentragreen}{\textbf{54/54 ĐẠT}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\linewidth]{demo-junit-1.jpg}
+  \caption{Kết quả chạy kiểm thử tự động JUnit 5 bằng \code{.\textbackslash kiemthu.bat} (Phần 1: biên dịch 35 tệp Java và các bộ kiểm thử mạng, giao diện, nghiệp vụ, giao thức).}
+  \label{fig:demo-junit-1}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\linewidth]{demo-junit-2.jpg}
+  \caption{Kết quả chạy kiểm thử tự động JUnit 5 bằng \code{.\textbackslash kiemthu.bat} (Phần 2: các bộ kiểm thử Streams, CSV, quản lý phiên và tổng kết 54/54 ĐẠT trong 3.744 ms).}
+  \label{fig:demo-junit-2}
+\end{figure}

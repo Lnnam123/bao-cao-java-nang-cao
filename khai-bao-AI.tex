@@ -1,0 +1,159 @@
+% !TEX program = xelatex
+% =====================================================================
+%  PHIẾU KHAI BÁO SỬ DỤNG CÔNG CỤ TRÍ TUỆ NHÂN TẠO (AI)
+%  Học phần: Lập trình Java nâng cao (AJP20101)
+%  Đề tài 43: Xây dựng hệ thống điểm danh lớp học qua mạng nội bộ
+%  Khoa Công nghệ Thông tin, Trường Đại học Kiến trúc Đà Nẵng
+% =====================================================================
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{vietnamese}
+\setotherlanguage{english}
+
+\IfFontExistsTF{Noto Sans}{%
+  \setmainfont{Noto Sans}[Ligatures=TeX, BoldFont={Noto Sans Bold}, ItalicFont={Noto Sans Italic}]
+  \setsansfont{Noto Sans}[Ligatures=TeX, BoldFont={Noto Sans Bold}]
+}{%
+  \IfFontExistsTF{Segoe UI}{%
+    \setmainfont{Segoe UI}[Ligatures=TeX, BoldFont={Segoe UI Bold}, ItalicFont={Segoe UI Italic}, BoldItalicFont={Segoe UI Bold Italic}]
+    \setsansfont{Segoe UI}[Ligatures=TeX, BoldFont={Segoe UI Bold}, ItalicFont={Segoe UI Italic}, BoldItalicFont={Segoe UI Bold Italic}]
+  }{%
+    \setmainfont{Latin Modern Sans}[Ligatures=TeX]
+    \setsansfont{Latin Modern Sans}[Ligatures=TeX]
+  }%
+}
+\IfFontExistsTF{Consolas}{%
+  \setmonofont{Consolas}[Scale=0.90]
+}{%
+  \setmonofont{Latin Modern Mono}[Scale=0.95]
+}
+
+\usepackage{geometry}
+\geometry{a4paper, left=20mm, right=18mm, top=15mm, bottom=16mm}
+\linespread{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.5pt}
+
+\usepackage[dvipsnames]{xcolor}
+\definecolor{daumaroon}{HTML}{990000}
+\definecolor{daugold}{HTML}{FBAE40}
+\definecolor{daunavy}{HTML}{0E2841}
+\definecolor{forestgreen}{HTML}{0C2F1F}
+\definecolor{agentragreen}{HTML}{196B24}
+\definecolor{gray700}{HTML}{384152}
+\definecolor{gray500}{HTML}{6B7280}
+\definecolor{gray100}{HTML}{F3F4F6}
+\definecolor{lightwarm}{HTML}{FCEFD9}
+\definecolor{lightnavy}{HTML}{E7EBF0}
+
+\usepackage{graphicx}
+\graphicspath{{assets/}{figs/}{./}}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage[unicode, colorlinks=true, urlcolor=daunavy, pdfborder={0 0 0}]{hyperref}
+\usepackage{url}
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize\color{gray500}Lê Nhật Nam, Võ Thị Thu Trinh \textperiodcentered{} Đề tài 43 (AJP20101)}
+\fancyfoot[R]{\footnotesize\color{gray500}Trang \thepage}
+
+\newcommand{\code}[1]{{\normalfont\ttfamily\color{daumaroon}#1}}
+\newcommand{\secHeading}[1]{%
+  \vspace{6pt}%
+  {\large\sffamily\bfseries\color{daumaroon}#1}\par%
+  \vspace{-3pt}{\color{daugold}\rule{\linewidth}{1.2pt}}\par%
+  \vspace{2pt}%
+}
+
+\begin{document}
+
+% -------------------- QUỐC HIỆU / NHẬN DIỆN TRƯỜNG --------------------
+\noindent
+\begin{tabular}{@{} m{2.1cm} @{\hspace{0.4cm}} m{13.5cm} @{}}
+  \includegraphics[height=1.55cm]{dau-logo.png} &
+  {\small\color{daunavy} BỘ GIÁO DỤC VÀ ĐÀO TẠO}\par\vspace{1pt}
+  {\large\bfseries\color{daumaroon} TRƯỜNG ĐẠI HỌC KIẾN TRÚC ĐÀ NẴNG}\par\vspace{1pt}
+  {\small\bfseries\color{daunavy} KHOA CÔNG NGHỆ THÔNG TIN}
+\end{tabular}
+
+\vspace{2pt}
+{\color{daugold}\rule{\linewidth}{2.0pt}}
+
+\begin{center}
+  \vspace{2pt}
+  {\Large\bfseries\color{daumaroon} PHIẾU KHAI BÁO SỬ DỤNG CÔNG CỤ TRÍ TUỆ NHÂN TẠO (AI)}\\[2pt]
+  {\small\color{gray700} Học phần: Lập trình Java nâng cao (AJP20101) \textperiodcentered{} Năm học 2026--2027}
+\end{center}
+
+% -------------------- MỤC 1: THÔNG TIN NHÓM --------------------
+\secHeading{1. Thông tin chung của nhóm thực hiện}
+
+\begin{tcolorbox}[enhanced, colback=lightnavy!55, colframe=daunavy, boxrule=0pt, leftrule=3pt, arc=2pt, left=8pt, right=8pt, top=4pt, bottom=4pt]
+{\small\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{} >{\bfseries\color{daunavy}}p{4.0cm} >{\raggedright\arraybackslash}X @{}}
+  Tên đề tài & Đề tài 43: Xây dựng hệ thống điểm danh lớp học qua mạng nội bộ \\
+  Sinh viên thực hiện & \textbf{1. Lê Nhật Nam} (MSSV: \code{2451220077}) --- Lớp: CNTT 24CT1 \\
+                      & \textbf{2. Võ Thị Thu Trinh} (MSSV: \code{2451220001}) --- Lớp: CNTT 24CT1 \\
+  Giảng viên hướng dẫn & TS. Đỗ Phúc Hảo \\
+  Kho mã nguồn GitHub & \url{https://github.com/Lnnam123/project-diem-danh-sinh-vien-qua-mang-noi-bo} \\
+\end{tabularx}}
+\end{tcolorbox}
+
+% -------------------- MỤC 2: BẢNG KHAI BÁO CHI TIẾT --------------------
+\secHeading{2. Chi tiết công cụ AI, pha sử dụng và phần nhóm tự thực hiện}
+
+Thực hiện đúng quy định về liêm chính học thuật của học phần AJP20101, nhóm khai báo công khai và đầy đủ các công cụ trí tuệ nhân tạo đã sử dụng hỗ trợ trong từng giai đoạn thực hiện đề tài tại Bảng 1 dưới đây:
+
+\vspace{1pt}
+{\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\noindent\begin{tabularx}{\linewidth}{@{} c >{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{STT} & \textbf{Pha sử dụng} & \textbf{Công cụ AI} & \textbf{Nội dung AI hỗ trợ} & \textbf{Phần nhóm tự thực hiện \& làm chủ} \\
+\midrule
+1 & Phân tích \& Thiết kế (Tuần 5) & Antigravity / Trợ lý AI lập trình & Gợi ý rà soát các trường hợp biên cho 15 chức năng (\code{F01}--\code{F15}) và kiểm tra sự nhất quán giữa 5 sơ đồ thiết kế. & Nhóm tự phân tích đề tài Đ43, phân rã 15 chức năng, thiết kế kiến trúc 3 tầng độc lập, vẽ 5 sơ đồ Draw.io và đặc tả giao thức TCP (\code{DIEMDANH}, \code{STATUS}, \code{PING}). \\
+\addlinespace[4pt]
+2 & Lập trình \& Rà soát mã nguồn (Tuần 6--10) & Antigravity tích hợp VS Code & Hỗ trợ tra cứu cú pháp Java 21 (\code{record}, \code{sealed interface}, \code{switch expression}), rà soát cảnh báo tĩnh, chuẩn hóa mã hóa UTF-8 và gợi ý xử lý ngoại lệ. & Nhóm trực tiếp tổ chức 6 gói \code{vn.dau.diemdanh.*}, kiểm soát logic nghiệp vụ (\code{DiemDanhService}, \code{PhienManager}, \code{ChongGianLanService}, \code{ThongKeService}) và hạ tầng TCP (\code{DiemDanhServer}, \code{ClientHandler}, \code{StudentClient}), quản lý 15 commits trên GitHub. \\
+\addlinespace[4pt]
+3 & Kiểm thử tự động \& Đóng gói (Tuần 10--11) & Antigravity / Trợ lý AI lập trình & Gợi ý bổ sung kịch bản kiểm thử biên cho JUnit 5 (sĩ số 0, IPv6 \code{::1}, đóng phiên sớm, đa luồng) và cấu trúc kịch bản PowerShell (\code{kiemthu.ps1}). & Nhóm trực tiếp chạy kiểm thử và xác minh kết quả thật \textbf{54/54} test ĐẠT (3.744 ms) trên JDK 21, chạy demo Server--Client thực tế, xuất CSV và đóng gói 2 tệp JAR độc lập. \\
+\addlinespace[4pt]
+4 & Soạn thảo báo cáo LaTeX (Tuần 11) & Antigravity / Trợ lý AI & Chuẩn hóa định dạng LaTeX (XeLaTeX, bảng biểu \code{tabularx}, hộp \code{tcolorbox}, chỉnh lỗi tràn lề và tiêu đề đầu trang). & Nhóm tự cung cấp toàn bộ dữ liệu thật, sơ đồ, mã nguồn, 6 ảnh chụp màn hình demo/kiểm thử, rà soát toàn bộ nội dung từng chương và chịu trách nhiệm tính chính xác của số liệu. \\
+\bottomrule
+\end{tabularx}}
+
+% -------------------- MỤC 3: CAM KẾT LIÊM CHÍNH HỌC THUẬT --------------------
+\secHeading{3. Cam kết liêm chính học thuật và trách nhiệm bảo vệ}
+
+\begin{tcolorbox}[enhanced, colback=lightwarm!65, colframe=daumaroon, boxrule=0pt, leftrule=3.5pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt]
+Nhóm chúng em xin cam kết nghiêm túc các nội dung sau:
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt, topsep=3pt]
+  \item Toàn bộ số liệu kiểm thử (\textbf{54/54} ca JUnit 5 đạt trong 3.744 ms), ảnh chụp màn hình chạy thực tế, sơ đồ và mã nguồn nộp trong gói sản phẩm là trung thực, không sao chép từ nhóm khác và không tự tạo số liệu giả.
+  \item Hệ thống tuân thủ đúng ràng buộc kỹ thuật của học phần AJP20101: chỉ dùng thư viện chuẩn Java JDK 21 LTS, không sử dụng framework mạng bên ngoài để thay thế logic lõi.
+  \item Cả hai thành viên trong nhóm đã đọc hiểu, kiểm chứng toàn bộ mã nguồn và sẵn sàng trả lời câu hỏi bốc thăm giải thích bất kỳ đoạn mã nào, cũng như trực tiếp chỉnh sửa chi tiết kỹ thuật tại chỗ trong 3 phút (như đổi cổng TCP, đổi số luồng bể luồng, đổi tiêu chí sắp xếp hay đổi ngưỡng cảnh báo chuyên cần) theo yêu cầu của giảng viên tại buổi bảo vệ.
+  \item Nhóm xin chịu hoàn toàn trách nhiệm trước giảng viên hướng dẫn, Khoa Công nghệ Thông tin và Nhà trường nếu có bất kỳ sai phạm nào trong việc khai báo sử dụng công cụ AI.
+\end{enumerate}
+\end{tcolorbox}
+
+% -------------------- CHỮ KÝ SINH VIÊN --------------------
+\vspace{1.2em}
+\begin{flushright}
+\begin{minipage}[t]{0.64\textwidth}
+\centering
+{\itshape Đà Nẵng, ngày 06 tháng 12 năm 2026}\\[3pt]
+{\bfseries Đại diện nhóm sinh viên cam kết và ký tên}\\[1.9cm]
+\begin{tabular}{@{} >{\centering\arraybackslash}p{0.48\linewidth} @{\hspace{0.04\linewidth}} >{\centering\arraybackslash}p{0.48\linewidth} @{}}
+  \textbf{Lê Nhật Nam} & \textbf{Võ Thị Thu Trinh} \\
+  {\small\color{gray700} MSSV: 2451220077} & {\small\color{gray700} MSSV: 2451220001}
+\end{tabular}
+\end{minipage}
+\end{flushright}
+
+\end{document}

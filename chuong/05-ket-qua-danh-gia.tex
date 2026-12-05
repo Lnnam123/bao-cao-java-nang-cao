@@ -1,77 +1,86 @@
-% ---------------------------------------------------------------------
-%  CHƯƠNG 5 — KẾT QUẢ VÀ ĐÁNH GIÁ
-% ---------------------------------------------------------------------
+% !TEX root = ../do-an.tex
+% =====================================================================
+%  CHƯƠNG 5: KẾT QUẢ VÀ ĐÁNH GIÁ
+% =====================================================================
 \chapter{Kết quả và đánh giá}
-\label{ch:ketqua}
+\label{chap:ketqua}
 
 \begin{muctieu}
-Chương này trình bày kết quả đạt được, các độ đo đánh giá định lượng, phần
-bàn luận và những hạn chế còn tồn tại.
+Đối chiếu kết quả đạt được so với mục tiêu ban đầu, tổng hợp các độ đo định lượng, phân công và tiến độ thực hiện của nhóm, bàn luận chuyên sâu về cơ chế đồng thời cùng chống gian lận IP và nêu rõ các điểm hạn chế hiện tại của hệ thống.
 \end{muctieu}
 
-\section{Kết quả đạt được}
+\section{Kết quả đạt được đối chiếu mục tiêu}
 
-\begin{chuy}
-\goiy{đối chiếu trực tiếp từng mục tiêu đã nêu ở Chương~\ref{ch:modau} để
-người đọc thấy mức độ hoàn thành. Mục tiêu nào chưa đạt thì nói thẳng, đừng
-lờ đi.}
-\end{chuy}
+So với các mục tiêu kỹ thuật đặt ra trong Chương 1, hệ thống đã hoàn thành đầy đủ các yêu cầu:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item Hoàn thiện trọn vẹn \textbf{15 / 15 chức năng} (\code{F01}--\code{F15}), bao gồm đầy đủ 8 chức năng phần lõi, 5 chức năng phải làm và cả 2 chức năng mở rộng theo đặc tả Đề tài 43 (chống gửi hộ theo địa chỉ IP \code{F14} và thống kê chuyên cần cả kỳ cảnh báo vắng $\ge 20\%$ \code{F15}).
+  \item Máy chủ TCP \code{DiemDanhServer} vận hành ổn định với bể luồng 15 luồng cố định, xử lý chuẩn xác bộ lệnh \code{DIEMDANH}, \code{STATUS}, \code{PING} mã hóa UTF-8 và tự động đóng phiên đúng hạn bằng \code{ScheduledExecutorService}.
+  \item Hai ứng dụng dòng lệnh \code{TeacherConsoleUI} và \code{StudentClient} vận hành trực quan, xuất và đọc lại tệp CSV chuẩn xác, đóng gói thành hai tệp JAR độc lập (\code{diemdanh-server.jar} và \code{diemdanh-client.jar}).
+  \item Toàn bộ \textbf{54 / 54 ca kiểm thử tự động JUnit 5} (đơn vị và tích hợp mạng) đều vượt qua thành công trong \textbf{3.744 ms}.
+\end{itemize}
 
-\begin{mau}
-Hệ thống đã hoàn thành các mục tiêu đề ra. Mô hình phân loại đạt độ chính
-xác vượt ngưỡng 80\% trên tập kiểm thử, quy trình tiền xử lý hoạt động ổn
-định và giao diện web cho phép dự đoán theo thời gian thực.
-\end{mau}
-
-\section{Độ đo đánh giá}
-
-\begin{chuy}
-\goiy{trình bày các độ đo phù hợp với bài toán, ví dụ độ chính xác,
-precision, recall, F1 cho bài toán phân lớp, hoặc MAE và RMSE cho bài toán
-dự báo. Ghi rõ số liệu đo trên tập nào và với bao nhiêu mẫu.}
-\end{chuy}
-
-Bảng~\ref{tab:ketqua} so sánh hai mô hình trên cùng tập kiểm thử gồm 1.000 mẫu.
+Bảng~\ref{tab:tien-do-nhom} tóm tắt tiến độ triển khai theo các mốc của học phần AJP20101 và tỷ lệ đóng góp đề xuất của hai thành viên (Lê Nhật Nam --- hệ số \code{1,0}; Võ Thị Thu Trinh --- hệ số \code{1,0}).
 
 \begin{table}[H]
 \centering
-\caption{So sánh hiệu năng các mô hình trên tập kiểm thử.}
-\label{tab:ketqua}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\bfseries\color{daunavy}}l cccc}
+\caption{Các mốc triển khai và quản lý phiên bản của nhóm thực hiện Đề tài 43.}
+\label{tab:tien-do-nhom}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{} l l >{\raggedright\arraybackslash}X @{}}
 \toprule
-\rowcolor{gray100}\bfseries\color{daunavy}Mô hình & \bfseries\color{daumaroon}Accuracy & \bfseries\color{daumaroon}Precision & \bfseries\color{daumaroon}Recall & \bfseries\color{daumaroon}F1 \\
+\textbf{Giai đoạn} & \textbf{Mốc học phần} & \textbf{Sản phẩm và thay đổi chính} \\
 \midrule
-Hồi quy logistic  & 0,84 & 0,83 & 0,82 & 0,83 \\
-Máy vec-tơ hỗ trợ & 0,86 & 0,85 & 0,84 & 0,85 \\
+Tuần 2--3 & Đăng ký đề tài & Thống nhất chọn Đề tài 43 và hoàn thiện phiếu đăng ký nhóm 2 sinh viên. \\
+Tuần 5 & Thiết kế 2 trang & Xây dựng đặc tả 15 chức năng (\code{danh-sach-chuc-nang.md}), 5 sơ đồ hệ thống và phân công chi tiết. \\
+Tuần 6--8 & Phần lõi \& Demo & Cài đặt gói \code{model}, \code{exception}, \code{luutru}, \code{nghiepvu} (\code{F01}--\code{F05}) và demo tiến độ lõi. \\
+Tuần 9--10 & Mạng \& Mở rộng & Hoàn thiện tầng mạng TCP đa luồng (\code{F06}--\code{F08}), Streams thống kê (\code{F09}--\code{F11}), Console (\code{F12}), chống gửi hộ IP (\code{F14}) và cảnh báo cả kỳ (\code{F15}). \\
+Tuần 11 & Kiểm thử \& Nộp & Hoàn tất 54/54 test JUnit 5, đóng gói JAR (\code{F13}), hoàn thiện báo cáo, slide và hồ sơ nộp. \\
 \bottomrule
-\end{tabular*}
+\end{tabularx}
 \end{table}
 
-\section{Bàn luận}
+\begin{ghinho}
+Toàn bộ quá trình phát triển mã nguồn được lưu vết công khai với \textbf{15 commits} trên nhánh \code{main} tại kho GitHub \url{https://github.com/Lnnam123/project-diem-danh-sinh-vien-qua-mang-noi-bo}, trải đều từ bước khởi tạo dự án, phát triển các chức năng \code{F01}--\code{F15}, kiểm thử \code{54/54} ca đạt 100\% cho đến hoàn thiện chế độ tương tác \code{StudentClient}. Chi tiết việc sử dụng công cụ AI hỗ trợ được nhóm khai báo minh bạch trong tệp \code{khai-bao-AI.pdf} đính kèm.
+\end{ghinho}
 
-\begin{chuy}
-\goiy{giải thích vì sao kết quả lại như vậy, chứ không chỉ đọc lại bảng số.
-Mô hình sai ở những ca nào và vì sao. Đây là phần phân biệt báo cáo khá với
-báo cáo tốt.}
-\end{chuy}
+\section{Độ đo đánh giá định lượng}
 
-\begin{mau}
-Máy vec-tơ hỗ trợ nhỉnh hơn hồi quy logistic khoảng hai điểm phần trăm ở mọi
-độ đo. Khoảng cách này không lớn và phải trả giá bằng thời gian huấn luyện
-lâu hơn. Phân tích các ca dự đoán sai cho thấy phần lớn lỗi tập trung ở nhãn
-trung tính, nơi ranh giới ngữ nghĩa với hai nhãn còn lại là mờ nhất.
-\end{mau}
+Bảng~\ref{tab:do-do-dinh-luong} tổng hợp các chỉ số định lượng thu được trực tiếp từ mã nguồn và nhật ký kiểm thử thực tế của hệ thống.
 
-\section{Hạn chế}
+\begin{table}[H]
+\centering
+\caption{Bảng số liệu đánh giá định lượng của hệ thống Đề tài 43.}
+\label{tab:do-do-dinh-luong}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Chỉ số đánh giá} & \textbf{Giá trị đạt được} & \textbf{Ý nghĩa thực tiễn} \\
+\midrule
+Số lượng chức năng hoàn thành & 15 / 15 chức năng (100\%) & Hoàn thiện trọn vẹn cả Phần lõi (8), Phải làm (5) và Mở rộng (2). \\
+Quy mô mã nguồn biên dịch & 35 tệp \code{.java} & Tổ chức rõ ràng theo 6 gói nguồn và 10 lớp kiểm thử, biên dịch 0 lỗi trên JDK 21. \\
+Số ca kiểm thử tự động JUnit 5 & 54 / 54 test cases (100\%) & Bao phủ 13 containers kiểm thử đơn vị và tích hợp mạng, 0 lỗi, 0 bỏ qua. \\
+Thời gian thực thi bộ kiểm thử & 3.744 ms ($\approx 3,74$ giây) & Phản hồi kiểm thử nhanh, hỗ trợ lặp kiểm thử hồi quy liên tục. \\
+Bể luồng phục vụ máy chủ TCP & 15 luồng cố định & Xử lý song song nhiều kết nối sinh viên mà không gây quá tải tạo luồng. \\
+Ngưỡng cảnh báo chuyên cần & Vắng $\ge 20\%$ (Chuyên cần $< 80\%$) & Tự động phát hiện và xếp hạng sinh viên cần nhắc nhở qua nhiều buổi CSV. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\begin{chuy}
-\goiy{thẳng thắn nêu những điểm hệ thống chưa làm tốt: dữ liệu thiếu, lỗi
-với câu phức tạp, chưa tối ưu tốc độ. Phần này thể hiện tư duy phản biện và
-luôn được hội đồng ghi nhận.}
-\end{chuy}
+\section{Bàn luận chuyên sâu về đồng thời, chống trùng và chống gửi hộ IP}
 
-\begin{luuy}
-Mô hình còn nhầm lẫn với các câu mang sắc thái châm biếm và với bình luận
-chứa nhiều từ viết tắt hoặc tiếng lóng. Tập dữ liệu chưa cân bằng giữa các
-nhãn cũng làm giảm độ chính xác ở nhãn trung tính.
-\end{luuy}
+Ba bài toán đồng thời nhạy cảm nhất trong hệ thống đã được giải quyết chặt chẽ theo chuẩn kiến trúc:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Triệt tiêu tranh chấp khi nhiều sinh viên điểm danh cùng lúc:} Thay vì dùng \code{HashSet} thông thường dễ phát sinh lỗi khi nhiều luồng ghi đồng thời, \code{DiemDanhService} dùng \code{ConcurrentHashMap.newKeySet()}. Phương thức \code{add(cleanMaSV)} kiểm tra và chèn nguyên tử, bảo đảm nếu một sinh viên gửi nhiều yêu cầu song song thì chỉ đúng một luồng ghi nhận thành công và tạo bản ghi \code{LuotDiemDanh}.
+  \item \textbf{Phân biệt gửi trùng với gian lận gửi hộ theo IP (\code{F14}):} Trong phương thức \code{ghiNhanDiemDanh} của lớp \code{DiemDanhService}, hệ thống kiểm tra trùng mã sinh viên trước rồi mới đối chiếu địa chỉ IP tại \code{ChongGianLanService}. Đồng thời, thao tác \code{putIfAbsent(ip, sv)} đặt trong khối \code{synchronized} đảm bảo nếu hai sinh viên khác nhau cùng gửi từ một địa chỉ IP thì sinh viên sau bị chặn ngay với mã \code{GIAN\_LAN\_IP}, trong khi chính sinh viên đầu tiên gửi lại vẫn nhận đúng thông báo \code{DA\_DIEM\_DANH}. Địa chỉ IPv6 loopback (\code{::1}) cũng được chuẩn hóa về \code{127.0.0.1} để kiểm thử nhất quán trên Windows.
+  \item \textbf{An toàn vòng đời phiên với luồng hẹn giờ:} Trạng thái phiên chia sẻ giữa luồng mạng và luồng hẹn giờ \code{ScheduledExecutorService} được bảo vệ bằng cờ \code{volatile boolean isDangMo} kết hợp đồng bộ hóa \code{synchronized} trên \code{PhienManager}. Khi giảng viên đóng phiên sớm, \code{scheduledFuture.cancel(false)} hủy ngay tác vụ hẹn giờ cũ, tránh tình trạng tác vụ cũ đóng nhầm phiên mới mở kế tiếp.
+\end{enumerate}
+
+\section{Hạn chế của hệ thống}
+
+Bên cạnh những kết quả đạt được, hệ thống vẫn còn một số hạn chế nhất định trong phạm vi bài tập lớn:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Giới hạn của cơ chế chống gửi hộ theo IP:} Trong mạng Wi-Fi phòng học cấu hình NAT dùng chung IP hoặc khi sinh viên dùng chung điểm phát sóng di động, nhiều sinh viên hợp lệ có thể mang cùng một địa chỉ IP gây chặn nhầm; ngược lại, một người mang hai thiết bị khác nhau vẫn có hai IP riêng.
+  \item \textbf{Kênh truyền văn bản thuần chưa mã hóa:} Các gói lệnh TCP hiện truyền ở dạng văn bản UTF-8 thuần (\textit{plaintext}), chưa tích hợp lớp bảo mật SSL/TLS để chống nghe lén trong mạng không tin cậy.
+  \item \textbf{Lưu trữ bằng tệp CSV phẳng:} Phù hợp quy mô một lớp học phần, nhưng khi mở rộng quản lý đồng thời nhiều học phần và nhiều học kỳ thì khả năng truy vấn và tính toàn vẹn giao dịch chưa bằng cơ sở dữ liệu quan hệ.
+  \item \textbf{Giao diện dòng lệnh (CLI):} Sinh viên cần nhập địa chỉ IP, cổng và mã phiên bằng tay trên terminal, chưa trực quan bằng giao diện đồ họa hoặc ứng dụng di động quét mã.
+\end{itemize}

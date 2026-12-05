@@ -1,63 +1,32 @@
-% ---------------------------------------------------------------------
-%  CHƯƠNG 6 — KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
-% ---------------------------------------------------------------------
+% !TEX root = ../do-an.tex
+% =====================================================================
+%  CHƯƠNG 6: KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+% =====================================================================
 \chapter{Kết luận và hướng phát triển}
-\label{ch:ketluan}
+\label{chap:ketluan}
 
 \begin{muctieu}
-Chương này tổng kết những gì đồ án đã làm được, rút ra bài học và đề xuất
-hướng phát triển tiếp theo.
+Tổng kết toàn bộ quá trình thực hiện bài tập lớn Đề tài 43, đúc kết những bài học kỹ thuật trọng tâm và đề xuất các hướng mở rộng phát triển hệ thống trong tương lai.
 \end{muctieu}
 
 \section{Kết luận}
 
-\begin{chuy}
-\goiy{tóm tắt lại bài toán, giải pháp và kết quả chính trong vài câu. Nhấn
-mạnh giá trị thực tiễn và kiến thức em thu nhận được. Không đưa thông tin
-mới chưa từng xuất hiện ở các chương trước.}
-\end{chuy}
-
-\begin{mau}
-Đồ án đã xây dựng thành công một hệ thống phân tích cảm xúc bình luận tiếng
-Việt, đi trọn từ khâu xử lý dữ liệu, huấn luyện mô hình đến triển khai giao
-diện web. Qua đó em đã vận dụng được kiến thức về xử lý ngôn ngữ tự nhiên và
-học máy vào một bài toán thực tế, đồng thời làm quen với quy trình phát
-triển phần mềm có quản lý phiên bản.
-\end{mau}
+Sau quá trình phân tích, thiết kế, cài đặt và kiểm thử nghiêm túc, nhóm sinh viên gồm \textbf{Lê Nhật Nam (2451220077)} và \textbf{Võ Thị Thu Trinh (2451220001)} đã hoàn thành bài tập lớn học phần Lập trình Java nâng cao (AJP20101) với \textbf{Đề tài 43: Xây dựng hệ thống điểm danh lớp học qua mạng nội bộ}. Hệ thống đáp ứng trọn vẹn \textbf{15 / 15 chức năng} (gồm cả hai chức năng mở rộng chống gửi hộ qua IP và thống kê chuyên cần cả kỳ cảnh báo dưới 80\%), vận hành ổn định trên nền tảng Java 21 LTS chỉ dùng thư viện chuẩn, đóng gói thành tệp JAR độc lập và đạt tỷ lệ \textbf{54 / 54 ca kiểm thử tự động JUnit 5 thành công (100\%)}.
 
 \section{Bài học rút ra}
 
-\begin{chuy}
-\goiy{đây là phần phản tư, tương ứng chuẩn đầu ra CLO4. Nêu vai trò và giới
-hạn của trí tuệ nhân tạo trong chính bài toán của em, cùng điều em sẽ làm
-khác đi nếu bắt đầu lại. Viết thật, đừng viết sáo.}
-\end{chuy}
-
-\begin{mau}
-Bài học lớn nhất là chất lượng dữ liệu quyết định nhiều hơn việc chọn mô
-hình. Phần lớn thời gian của đồ án dành cho làm sạch và gán nhãn dữ liệu,
-trong khi việc đổi mô hình chỉ đem lại vài điểm phần trăm. Nếu làm lại, em
-sẽ dành hai tuần đầu để chuẩn hoá dữ liệu trước khi viết dòng mã huấn luyện
-đầu tiên.
-\end{mau}
+Qua quá trình xây dựng hệ thống, nhóm đã rút ra ba bài học kỹ thuật quan trọng:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Giá trị của kiến trúc phân tầng sạch:} Tách rời hoàn toàn tầng nghiệp vụ (\code{nghiepvu}) khỏi tầng mạng (\code{mang}) và giao diện (\code{giaodien}) giúp mọi quy tắc điểm danh, hẹn giờ và thống kê đều được kiểm thử đơn vị độc lập mà không phụ thuộc vào cổng mạng hay thiết bị thật.
+  \item \textbf{Kỹ năng kiểm soát đồng thời và tài nguyên:} Hiểu rõ ranh giới sử dụng giữa các cơ chế \code{volatile}, \code{synchronized}, \code{ConcurrentHashMap}, \code{ScheduledExecutorService} và \code{ExecutorService}, kết hợp \code{try-with-resources} giúp loại bỏ lỗi tranh chấp dữ liệu và rò rỉ tài nguyên socket/file.
+  \item \textbf{Hiệu quả của kiểm thử tự động JUnit 5:} Bao phủ sớm các trường hợp biên (tệp CSV rỗng/trùng mã, sĩ số bằng 0, đóng phiên trước hạn, chuẩn hóa địa chỉ IPv6 loopback, nhiều luồng điểm danh đồng thời) giúp phát hiện sai sót kịp thời và tự tin tái cấu trúc mã nguồn.
+\end{enumerate}
 
 \section{Hướng phát triển}
 
-\begin{chuy}
-\goiy{đề xuất ba đến bốn hướng mở rộng khả thi: dữ liệu lớn hơn, mô hình
-mạnh hơn, thêm tính năng, triển khai thực tế. Mỗi hướng nói rõ nó khắc phục
-hạn chế nào đã nêu ở Chương~\ref{ch:ketqua}.}
-\end{chuy}
-
-\begin{mau}
-Một số hướng phát triển tiếp theo:
-\begin{itemize}[leftmargin=1.6em, itemsep=2pt]
-  \item Mở rộng tập dữ liệu và cân bằng số mẫu giữa các nhãn, nhằm khắc phục
-        độ chính xác thấp ở nhãn trung tính.
-  \item Thử nghiệm mô hình ngôn ngữ tiền huấn luyện như PhoBERT để nâng độ
-        chính xác trên câu dài nhiều mệnh đề.
-  \item Bổ sung phát hiện câu châm biếm và chuẩn hoá tiếng lóng.
-  \item Triển khai hệ thống lên nền tảng đám mây để phục vụ nhiều người dùng
-        đồng thời.
+Để nâng cấp ứng dụng sẵn sàng triển khai thực tế tại nhiều lớp học phần, nhóm đề xuất ba hướng mở rộng:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Tăng cường bảo mật và chống gian lận:} Mã hóa kênh truyền mạng bằng \code{SSLSocket} và \code{SSLServerSocket} (SSL/TLS); thay mã phiên tĩnh bằng mã OTP hoặc mã QR động tự thay đổi mỗi 15--30 giây trên màn chiếu giảng viên kết hợp định danh thiết bị.
+  \item \textbf{Tích hợp cơ sở dữ liệu quan hệ:} Kết nối SQLite hoặc PostgreSQL qua JDBC để lưu trữ bền vững nhiều học phần, hỗ trợ tra cứu lịch sử linh hoạt và xuất báo cáo định dạng Excel/PDF.
+  \item \textbf{Nâng cấp giao diện người dùng:} Xây dựng giao diện đồ họa JavaFX cho giảng viên theo dõi biểu đồ chuyên cần thời gian thực, đồng thời bổ sung cổng HTTP nội bộ tối giản để sinh viên có thể điểm danh nhanh từ trình duyệt điện thoại.
 \end{itemize}
-\end{mau}

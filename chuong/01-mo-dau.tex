@@ -1,81 +1,49 @@
-% ---------------------------------------------------------------------
-%  CHƯƠNG 1 — MỞ ĐẦU
-% ---------------------------------------------------------------------
+% !TEX root = ../do-an.tex
+% =====================================================================
+%  CHƯƠNG 1: MỞ ĐẦU
+% =====================================================================
 \chapter{Mở đầu}
-\label{ch:modau}
+\label{chap:modau}
 
 \begin{muctieu}
-Chương mở đầu trình bày lý do chọn đề tài, mục tiêu cần đạt, phạm vi thực
-hiện và bố cục báo cáo, giúp người đọc nắm được bức tranh tổng quan về đồ án.
+Chương mở đầu trình bày bối cảnh và lý do chọn đề tài, xác định các mục tiêu kỹ thuật cụ thể cần đạt được, giới hạn phạm vi nghiên cứu cùng đối tượng áp dụng và phân định cấu trúc tổng thể của báo cáo bài tập lớn.
 \end{muctieu}
 
 \section{Lý do chọn đề tài}
 
-\begin{chuy}
-\goiy{nêu bối cảnh thực tế của bài toán, vì sao nó đáng giải quyết, và vì
-sao em chọn cách tiếp cận bằng trí tuệ nhân tạo. Có thể dẫn một đến hai số
-liệu hoặc một tình huống minh hoạ.}
-\end{chuy}
+Trong các lớp học phần đông sinh viên tại trường đại học, việc điểm danh thủ công bằng cách gọi tên hoặc truyền danh sách ký giấy tốn nhiều thời gian đầu giờ, dễ xảy ra nhầm lẫn khi nhập liệu lại vào bảng tính và khó kiểm soát tình trạng điểm danh hộ. Trong bối cảnh sinh viên đều mang theo máy tính cá nhân và dùng chung hạ tầng mạng nội bộ phòng học (LAN/Wi-Fi), một ứng dụng điểm danh qua mạng nội bộ mang lại giá trị ứng dụng rõ rệt, tiết kiệm thời gian cho giảng viên và tự động hóa khâu tổng hợp chuyên cần.
 
-\begin{mau}
-Trong bối cảnh thương mại điện tử và mạng xã hội phát triển mạnh, mỗi ngày
-có hàng triệu bình luận của người dùng được tạo ra. Việc đọc và tổng hợp
-thủ công các bình luận này tốn nhiều công sức và không kịp thời. Bài toán
-phân tích cảm xúc \en{(sentiment analysis)} cho phép tự động xác định một
-bình luận mang sắc thái tích cực, tiêu cực hay trung tính, từ đó hỗ trợ
-doanh nghiệp lắng nghe khách hàng nhanh hơn. Đề tài này được chọn vì vừa có
-tính thực tiễn cao, vừa giúp em vận dụng các kiến thức về xử lý ngôn ngữ tự
-nhiên và học máy đã tích luỹ.
-\end{mau}
+Đề tài \textbf{``Điểm danh lớp học qua mạng nội bộ''} (Đề tài số 43) tuy xuất phát từ một nhu cầu quen thuộc nhưng đặt ra đầy đủ các bài toán kỹ thuật cốt lõi của học phần \textbf{Lập trình Java nâng cao (AJP20101)}~\cite{DoPhucHao2026}: lập trình mạng Socket TCP hướng kết nối tin cậy, phục vụ đa máy khách đồng thời bằng bể luồng \code{ExecutorService}, lập lịch hẹn giờ tự động đóng phiên với \code{ScheduledExecutorService}, đồng bộ hóa cấu trúc dùng chung bằng \code{ConcurrentHashMap} và \code{Set} để loại bỏ tranh chấp dữ liệu (\textit{Race Condition}), kiểm soát gửi hộ theo địa chỉ IP, đọc/ghi tệp CSV chuẩn UTF-8 và tổng hợp thống kê chuyên cần bằng Java Streams API. Đây là cơ hội để nhóm vận dụng đồng bộ toàn bộ kiến thức 6 chương của học phần và thực hành quy trình kiểm thử tự động với JUnit 5.
 
-\section{Mục tiêu của đồ án}
+\section{Mục tiêu của bài tập lớn}
 
-\begin{chuy}
-\goiy{liệt kê ba đến năm mục tiêu cụ thể, đo lường được. Tránh viết chung
-chung kiểu "tìm hiểu về AI". Hãy nêu rõ sản phẩm và mức độ hoàn thành mong
-muốn, vì Chương~\ref{ch:ketqua} sẽ đối chiếu ngược lại từng mục tiêu này.}
-\end{chuy}
-
-\begin{mau}
-Đồ án hướng tới các mục tiêu sau:
-\begin{itemize}[leftmargin=1.6em, itemsep=2pt]
-  \item Xây dựng được một mô hình phân loại cảm xúc cho bình luận tiếng Việt
-        với độ chính xác từ 80\% trở lên trên tập kiểm thử.
-  \item Cài đặt quy trình tiền xử lý dữ liệu văn bản tiếng Việt hoàn chỉnh.
-  \item Phát triển giao diện web cho phép người dùng nhập câu và nhận kết
-        quả dự đoán.
-  \item So sánh và đánh giá ít nhất hai mô hình học máy khác nhau.
+Bài tập lớn hướng tới các mục tiêu kỹ thuật cụ thể, có thể kiểm chứng định lượng:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Xây dựng máy chủ TCP đa luồng ổn định (\code{DiemDanhServer}):} Áp dụng mô hình bể luồng cố định \code{ExecutorService} (15 luồng xử lý) kết hợp \code{ClientHandler} cài đặt \code{Runnable}, tiếp nhận đồng thời nhiều yêu cầu điểm danh từ sinh viên mà không làm tắc nghẽn luồng chính hay rò rỉ tài nguyên socket.
+  \item \textbf{Chuẩn hóa giao thức văn bản UTF-8 trên nền TCP (\code{ProtocolParser}):} Thiết kế bộ lệnh văn bản theo dòng gồm \code{DIEMDANH}, \code{STATUS} và \code{PING} kèm phản hồi chuẩn hóa (\code{SUCCESS}, \code{ERROR}, \code{INFO}, \code{PONG}) và cơ chế tự động đẩy bộ đệm (\textit{auto-flush}).
+  \item \textbf{Hiện thực trọn vẹn 15/15 chức năng (F01--F15):} Bao phủ đầy đủ 8 chức năng phần lõi, 5 chức năng phải làm (lọc danh sách vắng bằng Streams, thống kê buổi, xuất CSV, giao diện Console giảng viên, đóng gói JAR) và cả 2 chức năng mở rộng của đề tài là chống gửi hộ theo địa chỉ IP (\code{F14}) và thống kê chuyên cần cả kỳ cảnh báo sinh viên vắng $\ge 20\%$ (\code{F15}).
+  \item \textbf{Xây dựng giao diện dòng lệnh tương tác (\code{TeacherConsoleUI} \& \code{StudentClient}):} Cho phép giảng viên nạp danh sách lớp, mở/đóng phiên, xem thống kê, xuất CSV và tra cứu cảnh báo cả kỳ; hỗ trợ sinh viên gửi điểm danh qua tham số dòng lệnh hoặc chế độ tương tác.
+  \item \textbf{Đạt chất lượng kiểm thử tự động với JUnit 5:} Xây dựng bộ kiểm thử đơn vị và tích hợp gồm 54 ca kiểm thử bao phủ đầy đủ các trường hợp biên, đạt tỷ lệ vượt qua 100\%, đồng thời đóng gói thành hai tệp JAR độc lập (\code{diemdanh-server.jar} và \code{diemdanh-client.jar}).
 \end{itemize}
-\end{mau}
 
 \section{Phạm vi và đối tượng}
 
-\begin{chuy}
-\goiy{giới hạn rõ những gì đồ án làm và không làm: loại dữ liệu, ngôn ngữ,
-số lượng nhãn, nền tảng triển khai. Giới hạn phạm vi sớm là cách chắc chắn
-nhất để kịp hoàn thành trong mười hai tuần.}
-\end{chuy}
+\textbf{Đối tượng:} Hệ thống điểm danh lớp học qua mạng nội bộ hoạt động theo mô hình Client--Server trên nền tảng Java 21 Standard Edition (JDK 21 LTS)~\cite{OracleJDK21}.
 
-\begin{mau}
-Đồ án tập trung vào phân loại cảm xúc ở mức câu cho văn bản tiếng Việt, với
-ba nhãn tích cực, tiêu cực và trung tính. Dữ liệu là bình luận sản phẩm thu
-thập công khai. Đồ án không xử lý dữ liệu đa ngôn ngữ, không phát hiện châm
-biếm và chưa triển khai ở quy mô sản xuất.
-\end{mau}
+\textbf{Phạm vi:} Ứng dụng tập trung vào mạng cục bộ (LAN / Wi-Fi phòng học hoặc Localhost khi kiểm thử), chỉ sử dụng các thư viện chuẩn của Java (\code{java.net}, \code{java.util.concurrent}, \code{java.util}, \code{java.io}, \code{java.nio}, \code{java.time}) và lưu trữ dữ liệu lớp học cùng kết quả điểm danh từng buổi dưới định dạng tệp CSV mã hóa UTF-8. Đề tài không sử dụng framework bên ngoài (như Spring) hay hệ quản trị cơ sở dữ liệu nhằm đảm bảo nhóm trực tiếp làm chủ toàn bộ mã nguồn lõi; thư viện JUnit 5 chỉ được dùng cho pha kiểm thử tự động.
 
 \begin{luuy}
-Lỗi phổ biến nhất của đồ án là chọn phạm vi quá rộng rồi bỏ dở. Một bài toán
-hẹp làm tới nơi tới chốn luôn được chấm cao hơn một ý tưởng lớn còn dang dở.
+Hệ thống tuân thủ chặt chẽ nguyên tắc kiến trúc phân tầng của học phần AJP20101: \textbf{Tầng Nghiệp vụ} (\code{vn.dau.diemdanh.nghiepvu}) hoàn toàn độc lập với \textbf{Tầng Mạng} (\code{mang}) và \textbf{Tầng Giao diện} (\code{giaodien}), không truyền \code{Socket} hay luồng I/O mạng xuống tầng nghiệp vụ, giúp kiểm thử đơn vị logic lõi trực tiếp và an toàn.
 \end{luuy}
 
 \section{Bố cục báo cáo}
 
-\begin{chuy}
-\goiy{giữ nguyên đoạn dưới, chỉ sửa nếu em thêm hoặc bớt chương.}
-\end{chuy}
-
-Phần còn lại của báo cáo được tổ chức như sau. Chương~\ref{ch:coso} trình
-bày cơ sở lý thuyết và công nghệ sử dụng. Chương~\ref{ch:thietke} phân tích
-bài toán và thiết kế giải pháp. Chương~\ref{ch:caidat} mô tả quá trình cài
-đặt và thử nghiệm. Chương~\ref{ch:ketqua} trình bày kết quả và đánh giá.
-Chương~\ref{ch:ketluan} tổng kết và nêu hướng phát triển.
+Nội dung báo cáo được tổ chức thành 6 chương chính cùng tài liệu tham khảo và phụ lục:
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item \textbf{Chương 1 --- Mở đầu:} Trình bày lý do chọn đề tài, mục tiêu, phạm vi, đối tượng và bố cục báo cáo.
+  \item \textbf{Chương 2 --- Cơ sở lý thuyết và công nghệ:} Hệ thống hóa kiến thức Java 21, lập trình mạng TCP, đồng bộ hóa đa luồng, công cụ phát triển và so sánh các hướng tiếp cận.
+  \item \textbf{Chương 3 --- Phân tích và thiết kế hệ thống:} Phân rã 15 chức năng, thiết kế kiến trúc 3 tầng, các thực thể dữ liệu, sơ đồ lớp UML, sơ đồ tuần tự, lưu đồ xử lý lõi và bảng đặc tả giao thức TCP.
+  \item \textbf{Chương 4 --- Cài đặt và thử nghiệm:} Trình bày môi trường triển khai, các đoạn mã nguồn cốt lõi cho từng kỹ thuật bắt buộc, giao diện vận hành và kết quả 54 ca kiểm thử JUnit 5.
+  \item \textbf{Chương 5 --- Kết quả và đánh giá:} Đối chiếu mục tiêu, tổng hợp độ đo định lượng, phân công và tiến độ thực hiện, bàn luận chuyên sâu về đồng thời/chống gian lận và nêu hạn chế.
+  \item \textbf{Chương 6 --- Kết luận và hướng phát triển:} Tổng kết kết quả đạt được, đúc kết bài học kinh nghiệm và đề xuất hướng nâng cấp hệ thống.
+\end{itemize}

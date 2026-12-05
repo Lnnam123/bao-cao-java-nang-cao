@@ -1,87 +1,58 @@
-% ---------------------------------------------------------------------
-%  PHỤ LỤC
-% ---------------------------------------------------------------------
-% Trong \backmatter thì \chapter đã tự thêm vào mục lục, không cần
-% \addcontentsline nữa, thêm vào là trùng neo dấu trang.
-\chapter{Phụ lục}
+% !TEX root = ../do-an.tex
+% =====================================================================
+%  PHỤ LỤC: HƯỚNG DẪN CHẠY, BẢNG TỰ KIỂM VÀ NHẬN XÉT CỦA GVHD
+% =====================================================================
+\cleardoublepage
+\phantomsection
+\chapter*{Phụ lục}
+\addcontentsline{toc}{chapter}{Phụ lục}
 \markboth{Phụ lục}{}
 
-\begin{chuy}
-\goiy{phụ lục là nơi đặt những nội dung dài không tiện chèn vào thân báo
-cáo: mã nguồn đầy đủ, bảng dữ liệu mở rộng, kết quả thử nghiệm bổ sung, biên
-bản hướng dẫn. Riêng mục A và mục B nên giữ lại.}
-\end{chuy}
-
-\section*{A. Hướng dẫn cài đặt và chạy chương trình}
 \phantomsection
+\section*{A. Hướng dẫn cài đặt và chạy chương trình}
 \addcontentsline{toc}{section}{A. Hướng dẫn cài đặt và chạy chương trình}
 
-Viết các bước để một người chưa từng thấy đồ án vẫn chạy được sản phẩm. Hội
-đồng sẽ chạy thử theo đúng các bước này.
+Các bước chuẩn để biên dịch, kiểm thử tự động, khởi chạy và đóng gói hệ thống trên máy tính cài đặt \textbf{Java JDK 21 LTS} (Windows PowerShell):
 
-\begin{lstlisting}[language=bash, caption={Các bước cài đặt và khởi chạy ứng dụng.}]
-# 1. Clone the repository
-git clone https://github.com/tencuaem/ten-do-an.git
-cd ten-do-an
+\begin{lstlisting}[language=bash, caption={Các lệnh PowerShell biên dịch, kiểm thử, chạy và đóng gói hệ thống (Đề tài 43).}]
+# 1. Lay ma nguon tu GitHub va di chuyen vao thu muc du an
+git clone https://github.com/Lnnam123/project-diem-danh-sinh-vien-qua-mang-noi-bo.git
+cd "project-diem-danh-sinh-vien-qua-mang-noi-bo"
 
-# 2. Create a virtual environment and install dependencies
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
+# 2. Chay toan bo 54 test cases tu dong JUnit 5 (tu dong bien dich src/ va test/)
+.\kiemthu.bat
 
-# 3. Train the model (skip if a trained checkpoint is provided)
-python train.py --epochs 30 --data data/
+# 3. Khoi chay May chu Giang vien (cong 8888) va May khach Sinh vien
+.\chay-server.bat
+java -cp bin vn.dau.diemdanh.mang.StudentClient localhost 8888 P01 22CNTT01
 
-# 4. Launch the web application, then open http://localhost:5000
-python app.py
+# 4. Dong goi va chay tu file JAR doc lap (Chuong 6)
+jar --create --file diemdanh-server.jar `
+    --main-class vn.dau.diemdanh.giaodien.TeacherConsoleUI -C bin .
+jar --create --file diemdanh-client.jar `
+    --main-class vn.dau.diemdanh.mang.StudentClient -C bin .
+java -jar diemdanh-server.jar
+java -jar diemdanh-client.jar localhost 8888 P01 22CNTT01
 \end{lstlisting}
 
-\section*{B. Bảng tự kiểm trước khi nộp}
 \phantomsection
+\section*{B. Bảng tự kiểm trước khi nộp}
 \addcontentsline{toc}{section}{B. Bảng tự kiểm trước khi nộp}
 
-Trước khi in quyển, em tự đánh dấu vào từng ô dưới đây.
+Trước khi đóng gói và nộp bài tập lớn, nhóm sử dụng bảng tự kiểm dưới đây để rà soát toàn diện các yêu cầu của học phần AJP20101:
 
 \begin{tukiem}
-  \item Sản phẩm chạy được trên máy khác, không chỉ trên máy của em.
-  \item Đã chạy thử demo trên đúng môi trường sẽ dùng khi bảo vệ.
-  \item Mã nguồn nằm trên kho \code{git}, lịch sử commit cho thấy tiến độ
-        trải đều chứ không dồn vào tuần cuối.
-  \item Có tệp \code{README} và \code{requirements.txt} để người khác chạy lại.
-  \item Mọi hình, bảng và giải thuật đều có chú thích, có nhãn, và được nhắc
-        tới trong thân bài.
-  \item Mọi mục tiêu ở Chương~\ref{ch:modau} đều được đối chiếu ở
-        Chương~\ref{ch:ketluan}.
-  \item Mọi con số trong báo cáo trùng khớp với kết quả chạy thật, không có
-        số nào là ước lượng hay bịa.
-  \item Mọi tài liệu trong \code{refs.bib} đều được trích dẫn ít nhất một
-        lần, và mọi nguồn dữ liệu, mã tham khảo đều đã ghi rõ.
-  \item Đã khai báo phần nào có dùng công cụ trí tuệ nhân tạo hỗ trợ, và em
-        giải thích được toàn bộ hệ thống khi bị hỏi.
-  \item Đã xoá hết hộp gợi ý, mọi khối nội dung mẫu, và cả
-        Chương~\ref{ch:soanthao} vốn chỉ là sổ tra cứu.
+  \item Sản phẩm biên dịch và chạy độc lập bằng JDK 21 chuẩn, không phụ thuộc đường dẫn tuyệt đối của máy cá nhân hay framework ngoài.
+  \item Đã chạy thử nghiệm thực tế và toàn bộ \textbf{54 / 54} ca kiểm thử tự động JUnit 5 đạt 100\% thành công.
+  \item Toàn bộ mã nguồn được lưu trữ công khai trên kho GitHub (\url{https://github.com/Lnnam123/project-diem-danh-sinh-vien-qua-mang-noi-bo}) với 15 commits minh chứng tiến độ phát triển xuyên suốt các chức năng \code{F01}--\code{F15}.
+  \item Đã hoàn thiện cả 5 sơ đồ thiết kế (phân rã chức năng, kiến trúc 3 tầng, UML, tuần tự, lưu đồ phần lõi) và 6 ảnh chụp màn hình chạy thực tế cùng kiểm thử tự động; mọi hình ảnh, bảng biểu và mã nguồn đều có tiêu đề, nhãn số và được giải thích trong thân bài.
+  \item Đã khai báo minh bạch việc sử dụng công cụ AI hỗ trợ theo đúng quy định liêm chính học thuật và rà soát xóa bỏ toàn bộ khối văn mẫu, hộp gợi ý trước khi nộp.
 \end{tukiem}
 
-\begin{luuy}
-Hai mục cuối là lỗi hay gặp nhất khi dùng mẫu có sẵn. Trước khi nộp hãy tìm
-trong bản PDF xem còn dòng chữ xám \emph{NỘI DUNG MẪU} nào sót lại không.
-\end{luuy}
-
-\section*{C. Nhận xét của giảng viên hướng dẫn}
+\clearpage
 \phantomsection
-\addcontentsline{toc}{section}{C. Nhận xét của giảng viên hướng dẫn}
-
-\khungnhanxet[7.5cm]
+\section*{C. Nhận xét của giảng viên hướng dẫn \& Điểm số}
+\addcontentsline{toc}{section}{C. Nhận xét của giảng viên hướng dẫn \& Điểm số}
 
 \vspace{0.8em}
-\noindent\begin{minipage}[t]{0.5\textwidth}
-\color{daunavy}
-{\color{daumaroon}\bfseries Điểm số}
-
-\vspace{0.7em}
-\dongchamnhan{Bằng số:}
-
-\vspace{0.9em}
-\dongchamnhan{Bằng chữ:}
-\end{minipage}\hfill
-\okyten{\dauGVHD}{Giảng viên hướng dẫn}
+\khungnhanxetgvhd

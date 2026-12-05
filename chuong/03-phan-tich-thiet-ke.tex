@@ -1,106 +1,151 @@
-% ---------------------------------------------------------------------
-%  CHƯƠNG 3 — PHÂN TÍCH VÀ THIẾT KẾ
-% ---------------------------------------------------------------------
-\chapter{Phân tích và thiết kế}
-\label{ch:thietke}
+% !TEX root = ../do-an.tex
+% =====================================================================
+%  CHƯƠNG 3: PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG
+% =====================================================================
+\chapter{Phân tích và thiết kế hệ thống}
+\label{chap:thietke}
 
 \begin{muctieu}
-Chương này phân tích yêu cầu bài toán, đề xuất giải pháp, thiết kế kiến trúc
-hệ thống, thiết kế dữ liệu và thiết kế thành phần tri thức hoặc mô hình.
+Phân tích chi tiết 15 chức năng của bài toán điểm danh lớp học qua mạng nội bộ, thiết kế kiến trúc hệ thống 3 tầng độc lập, mô hình hóa các thực thể dữ liệu bất biến, xây dựng sơ đồ lớp UML, sơ đồ tuần tự, lưu đồ xử lý phần lõi và bảng đặc tả giao thức mạng TCP.
 \end{muctieu}
 
-\section{Phân tích bài toán và yêu cầu}
+\section{Phân tích yêu cầu và phân rã 15 chức năng}
 
-\begin{chuy}
-\goiy{mô tả đầu vào, đầu ra của hệ thống và các yêu cầu chức năng, phi chức
-năng. Có thể dùng kịch bản sử dụng \en{(use case)} để làm rõ. Hãy nêu luôn
-tiêu chí thế nào là hệ thống chạy đúng.}
-\end{chuy}
-
-\begin{mau}
-Hệ thống nhận đầu vào là một câu bình luận tiếng Việt và trả về nhãn cảm xúc
-dự đoán kèm độ tin cậy. Yêu cầu chức năng gồm tiền xử lý văn bản, dự đoán
-cảm xúc và hiển thị kết quả. Yêu cầu phi chức năng gồm thời gian phản hồi
-dưới một giây cho mỗi câu và giao diện dùng được trên trình duyệt phổ thông.
-\end{mau}
-
-\section{Thiết kế kiến trúc hệ thống}
-
-\begin{chuy}
-\goiy{vẽ sơ đồ kiến trúc tổng thể gồm các khối và luồng dữ liệu. Em có thể
-sửa lại sơ đồ TikZ mẫu bên dưới, hoặc chèn ảnh sơ đồ qua lệnh
-\code{includegraphics}. Mọi hình đều phải được nhắc tới trong thân bài.}
-\end{chuy}
-
-Kiến trúc hệ thống được trình bày ở Hình~\ref{fig:kientruc}. Dữ liệu đi tuần
-tự qua bốn khối, mỗi khối là một mô-đun độc lập trong mã nguồn.
+Từ đặc tả Đề tài 43 của học phần AJP20101, hệ thống được phân rã thành \textbf{15 chức năng} từ \code{F01} đến \code{F15}, chia thành 4 cụm nghiệp vụ chính như thể hiện ở Hình~\ref{fig:phan-ra-chuc-nang} và tổng hợp trạng thái hoàn thành tại Bảng~\ref{tab:trang-thai-chuc-nang}.
 
 \begin{figure}[H]
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[node distance=12mm and 14mm]
-  \node[objbox] (in) {Bình luận\\ đầu vào};
-  \node[clsbox, right=of in]  (pre) {Tiền xử lý\\ (tách từ, làm sạch)};
-  \node[clsbox, right=of pre] (vec) {Vec-tơ hoá\\ TF-IDF};
-  \node[clsbox, right=of vec] (mod) {Mô hình\\ phân lớp};
-  \node[objbox, right=of mod] (out) {Nhãn cảm xúc\\ và độ tin cậy};
-  \draw[flowarr] (in)  -- (pre);
-  \draw[flowarr] (pre) -- (vec);
-  \draw[flowarr] (vec) -- (mod);
-  \draw[flowarr] (mod) -- (out);
-\end{tikzpicture}}
-\caption{Sơ đồ kiến trúc tổng thể của hệ thống.}
-\label{fig:kientruc}
+  \centering
+  \includegraphics[width=0.98\linewidth]{so-do-phan-ra-chuc-nang.jpg}
+  \caption{Sơ đồ phân rã 15 chức năng của hệ thống điểm danh lớp học (Đ43).}
+  \label{fig:phan-ra-chuc-nang}
 \end{figure}
 
-\section{Thiết kế dữ liệu}
-
-\begin{chuy}
-\goiy{mô tả nguồn dữ liệu, số lượng mẫu, cấu trúc các trường và cách chia
-tập huấn luyện với tập kiểm thử. Nếu có cơ sở dữ liệu thì mô tả lược đồ
-bảng. Ghi rõ xuất xứ dữ liệu, đây là câu hỏi giảng viên hay hỏi khi bảo vệ.}
-\end{chuy}
-
-\begin{mau}
-Bộ dữ liệu gồm 5.000 bình luận đã gán nhãn, chia theo tỉ lệ 80\% huấn luyện
-và 20\% kiểm thử, chia phân tầng theo nhãn để giữ nguyên tỉ lệ các lớp. Cấu
-trúc mỗi bản ghi được mô tả ở Bảng~\ref{tab:dulieu}.
-\end{mau}
+Khối lượng công việc được phân định rõ giữa hai thành viên theo ranh giới tầng kiến trúc:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Lê Nhật Nam (2451220077 --- Mô hình, Lưu trữ CSV, Nghiệp vụ \& Thống kê Streams):} Phụ trách khai báo mô hình dữ liệu và ngoại lệ (\code{F01}), đọc/xuất tệp CSV (\code{F02}, \code{F11}), quản lý vòng đời phiên và luồng hẹn giờ tự đóng (\code{F03}, \code{F04}), lõi tiếp nhận điểm danh chống trùng (\code{F05}), lọc danh sách vắng và thống kê buổi/cả kỳ bằng Streams (\code{F09}, \code{F10}, \code{F15}), cùng đóng gói JAR (\code{F13}).
+  \item \textbf{Võ Thị Thu Trinh (2451220001 --- Hạ tầng Mạng TCP, Giao thức, Giao diện \& Chống gian lận IP):} Phụ trách giao thức văn bản và bộ phân tích lệnh (\code{F06}), máy chủ TCP đa luồng qua bể luồng (\code{F07}), máy khách TCP phía sinh viên (\code{F08}), bảng điều khiển Console giảng viên (\code{F12}), cơ chế chống gửi hộ theo địa chỉ IP (\code{F14}), kiểm thử tích hợp mạng và đóng gói JAR (\code{F13}).
+\end{itemize}
 
 \begin{table}[H]
 \centering
-\caption{Cấu trúc bản ghi dữ liệu.}
-\label{tab:dulieu}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\bfseries\color{daunavy}}l >{\color{daumaroon}}l l}
+\caption{Bảng đặc tả và trạng thái hoàn thành 15 chức năng (F01--F15).}
+\label{tab:trang-thai-chuc-nang}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{} l >{\raggedright\arraybackslash}X l >{\raggedright\arraybackslash}p{4.3cm} c @{}}
 \toprule
-\rowcolor{gray100}\bfseries\color{daunavy}Trường & \bfseries\color{daumaroon}Kiểu & \bfseries\color{daunavy}Mô tả \\
+\textbf{Mã} & \textbf{Tên chức năng} & \textbf{Phân loại} & \textbf{Kỹ thuật chính} & \textbf{Trạng thái} \\
 \midrule
-id      & integer & Khoá định danh bản ghi \\
-content & text    & Nội dung bình luận \\
-label   & text    & Nhãn cảm xúc: tích cực, tiêu cực, trung tính \\
+F01 & Mô hình dữ liệu \& ngoại lệ tự định nghĩa & Phần lõi & \code{record}, \code{enum}, \code{sealed} & Đã xong \\
+F02 & Đọc danh sách lớp từ tệp CSV (UTF-8) & Phần lõi & \code{BufferedReader}, \code{Map} & Đã xong \\
+F03 & Quản lý vòng đời phiên điểm danh & Phần lõi & \code{volatile}, \code{synchronized} & Đã xong \\
+F04 & Luồng hẹn giờ tự động đóng phiên & Phần lõi & \code{ScheduledExecutorService} & Đã xong \\
+F05 & Ghi nhận điểm danh \& chống trùng mã SV & Phần lõi & \code{ConcurrentHashMap}, \code{Set} & Đã xong \\
+F06 & Giao thức văn bản \& bộ phân tích lệnh & Phần lõi & \code{switch} expr, \code{Exception} & Đã xong \\
+F07 & Máy chủ TCP đa luồng qua bể luồng & Phần lõi & \code{ServerSocket}, ThreadPool & Đã xong \\
+F08 & Máy khách TCP phía sinh viên & Phần lõi & \code{Socket}, \code{try-with-resources} & Đã xong \\
+F09 & Tổng hợp danh sách vắng bằng Streams & Phải làm & \code{filter}, \code{sorted}, \code{toList} & Đã xong \\
+F10 & Thống kê số lượng \& tỷ lệ buổi học & Phải làm & Streams, \code{Map} & Đã xong \\
+F11 & Xuất bảng kết quả buổi học ra tệp CSV & Phải làm & \code{PrintWriter}, \code{Files} & Đã xong \\
+F12 & Bảng điều khiển Console giảng viên & Phải làm & \code{TeacherConsoleUI}, CLI & Đã xong \\
+F13 & Đóng gói tệp JAR \& kịch bản chạy & Phải làm & \code{jar}, \code{MANIFEST.MF} & Đã xong \\
+F14 & Chống gửi hộ qua địa chỉ IP (1 IP -- 1 SV) & Mở rộng & \code{ConcurrentHashMap}, IP & Đã xong \\
+F15 & Thống kê cả kỳ \& cảnh báo vắng $\ge 20\%$ & Mở rộng & Streams, \code{Comparator} & Đã xong \\
 \bottomrule
-\end{tabular*}
+\end{tabularx}
 \end{table}
 
-\section{Thiết kế mô hình hoặc cơ sở tri thức}
+\section{Thiết kế kiến trúc hệ thống 3 tầng}
+
+Hệ thống tuân thủ nguyên lý phân tầng tách biệt mối quan tâm (\textit{Separation of Concerns})~\cite{Fowler2002} gồm 3 tầng độc lập như minh họa ở Hình~\ref{fig:kien-truc-tang}:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Tầng Giao diện \& Mạng (\code{giaodien}, \code{mang}):} Bao gồm \code{TeacherConsoleUI}, \code{DiemDanhServer}, \code{ClientHandler}, \code{StudentClient}, \code{ProtocolParser} và \code{RequestCommand}. Tầng này tiếp nhận tương tác người dùng và gói lệnh TCP, phân tích cú pháp rồi gọi xuống tầng nghiệp vụ.
+  \item \textbf{Tầng Nghiệp vụ độc lập (\code{nghiepvu}):} Gồm \code{DiemDanhService}, \code{PhienManager}, \code{ChongGianLanService}, \code{ThongKeService} và kiểu kết quả kín \code{KetQua}. Tầng này không phụ thuộc vào \code{Socket} hay giao diện, cho phép kiểm thử đơn vị độc lập từng quy tắc nghiệp vụ.
+  \item \textbf{Tầng Lưu trữ \& Mô hình dữ liệu (\code{luutru}, \code{model}, \code{exception}):} Đóng gói thao tác đọc/ghi tệp CSV UTF-8 (\code{CsvStorageService}), các \code{record}/\code{enum} bất biến và phân cấp ngoại lệ nghiệp vụ.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\linewidth]{so-do-kien-truc-cac-tang.jpg}
+  \caption{Sơ đồ kiến trúc tổng thể 3 tầng và phân bố gói của hệ thống.}
+  \label{fig:kien-truc-tang}
+\end{figure}
+
+\section{Thiết kế dữ liệu và các thực thể Domain}
+
+Toàn bộ thực thể dữ liệu cốt lõi dưới gói \code{vn.dau.diemdanh.model}, \code{nghiepvu} và \code{exception} được thiết kế theo hướng bất biến và an toàn kiểu của Java 21, liệt kê chi tiết tại Bảng~\ref{tab:thuc-the-domain}.
+
+\begin{table}[H]
+\centering
+\caption{Cấu trúc các thực thể dữ liệu nghiệp vụ và ngoại lệ chính của hệ thống.}
+\label{tab:thuc-the-domain}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Thực thể} & \textbf{Kiểu dữ liệu} & \textbf{Mô tả và ý nghĩa thiết kế} \\
+\midrule
+\code{SinhVien} & \code{record} & Lưu \code{maSV}, \code{hoTen}, \code{lop}; compact constructor kiểm tra \code{null} và tự cắt khoảng trắng (\code{strip}). \\
+\code{PhienDiemDanh} & \code{record} & Lưu \code{maPhien}, \code{thoiGianMo} (\code{LocalDateTime}), \code{thoiLuongPhut} ($>0$), \code{trangThai}; hỗ trợ tính \code{thoiGianKetThuc()} và \code{isConHieuLuc()}. \\
+\code{LuotDiemDanh} & \code{record} & Ghi nhận một lượt điểm danh hợp lệ: \code{maSV}, \code{maPhien}, \code{thoiGianGui}, \code{ipAddress}. \\
+\code{BuoiDiemDanh} & \code{record} & Đại diện dữ liệu một buổi đọc từ CSV lịch sử: mã buổi, ngày, tập mã SV có mặt và danh sách lớp. \\
+\code{CanhBaoChuyenCan} & \code{record} & Bản ghi thống kê cảnh báo cả kỳ: \code{maSV}, \code{hoTen}, \code{lop}, tổng buổi, số buổi vắng, tỷ lệ vắng và chuyên cần. \\
+\code{TrangThaiPhien} & \code{enum} & Hai trạng thái vòng đời phiên: \code{DANG\_MO}, \code{DA\_DONG}. \\
+\code{TrangThaiDiemDanh} & \code{enum} & Trạng thái chuyên cần xuất CSV: \code{CO\_MAT}, \code{VANG}. \\
+\code{KetQua} & \code{sealed interface} & Mô hình kết quả nghiệp vụ thống nhất, chỉ cho phép \code{KetQua.ThanhCong} và \code{KetQua.ThatBai}. \\
+\code{DiemDanhException} & \code{Exception} & Lớp ngoại lệ nghiệp vụ gốc cùng 5 lớp con: \code{PhienHetHanException}, \code{DaDiemDanhException}, \code{SinhVienKhongTonTaiException}, \code{IPDaDiemDanhException}, \code{GiaoThucException}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Thiết kế sơ đồ lớp UML}
+
+Hình~\ref{fig:so-do-lop} mô tả chi tiết các lớp, trường thuộc tính, phương thức công khai và mối quan hệ phụ thuộc trong toàn hệ thống. Lớp trung tâm \code{DiemDanhService} tiếp nhận \code{PhienManager}, \code{ChongGianLanService} và \code{ThongKeService} qua hàm dựng (Dependency Injection), tách biệt rõ trách nhiệm từng dịch vụ.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{so-do-lop-uml.jpg}
+  \caption{Sơ đồ lớp UML chi tiết của hệ thống điểm danh lớp học.}
+  \label{fig:so-do-lop}
+\end{figure}
+
+\section{Thiết kế luồng xử lý, tương tác tuần tự và giao thức mạng}
+
+Luồng tương tác xuyên suốt bốn pha nghiệp vụ --- mở phiên có hẹn giờ, sinh viên gửi điểm danh qua TCP, bộ hẹn giờ tự động đóng phiên khi hết hạn, và tổng hợp danh sách vắng xuất CSV --- được mô tả trên Hình~\ref{fig:so-do-tuan-tu}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{so-do-tuan-tu.jpg}
+  \caption{Sơ đồ tuần tự tương tác giữa Giảng viên, Sinh viên, Máy chủ TCP và bộ hẹn giờ.}
+  \label{fig:so-do-tuan-tu}
+\end{figure}
+
+Quy trình thẩm định và phân nhánh lỗi khi \code{ClientHandler} xử lý một yêu cầu điểm danh được chi tiết hóa ở Hình~\ref{fig:luu-do-phan-loi}: kiểm tra cú pháp lệnh $\rightarrow$ kiểm tra phiên đang mở và khớp mã $\rightarrow$ đối chiếu danh sách lớp $\rightarrow$ kiểm tra trùng mã sinh viên và chống gửi hộ theo IP $\rightarrow$ ghi nhận có mặt và gửi phản hồi về máy khách.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.70\linewidth]{luu-do-quy-trinh-phan-loi.jpg}
+  \caption{Lưu đồ quy trình xử lý điểm danh phần lõi và phân nhánh lỗi.}
+  \label{fig:luu-do-phan-loi}
+\end{figure}
+
+Giao thức văn bản UTF-8 qua TCP (cổng mặc định \code{8888}) quy định khuôn dạng phản hồi \code{<TRANG\_THAI>: <THONG\_DIEP>} với bảng tập lệnh đầy đủ tại Bảng~\ref{tab:giao-thuc}.
+
+\begin{table}[H]
+\centering
+\caption{Bảng đặc tả tập lệnh giao thức văn bản TCP giữa Client và Server.}
+\label{tab:giao-thuc}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Lệnh gửi (Client $\rightarrow$ Server)} & \textbf{Ý nghĩa} & \textbf{Phản hồi (Server $\rightarrow$ Client)} \\
+\midrule
+\code{DIEMDANH <maPhien> <maSV>} & Gửi yêu cầu điểm danh cho sinh viên \code{maSV} vào phiên \code{maPhien}. & \code{SUCCESS: Điểm danh thành công cho sinh viên: <Họ tên>} hoặc \code{ERROR: <Lý do lỗi>} \\
+\code{STATUS [maPhien]} & Tra cứu trạng thái phiên hiện tại và sĩ số đã điểm danh. & \code{SUCCESS: Phiên <maPhien> đang mở (<x>/<y>)} hoặc \code{INFO: Không có phiên...} \\
+\code{PING} & Kiểm tra kết nối và tình trạng hoạt động của máy chủ. & \code{PONG: Máy chủ đang hoạt động} \\
+\textit{(Lệnh sai / thiếu tham số)} & Cú pháp rỗng, sai tên lệnh hoặc thiếu tham số bắt buộc. & \code{ERROR: <Thông báo từ GiaoThucException>} \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \begin{chuy}
-\goiy{đây là phần lõi của đồ án và tương ứng chuẩn đầu ra CLO3. Nếu em làm
-hệ chuyên gia thì mô tả tập luật và cơ chế suy diễn. Nếu em làm học máy thì
-mô tả kiến trúc mô hình, siêu tham số và cách chọn chúng. Đừng chỉ viết em
-dùng thư viện nào, hãy nói rõ vì sao chọn cấu hình đó.}
+\textbf{Ghi chú chuẩn hóa tên lệnh:} Trên sơ đồ tuần tự (Hình~\ref{fig:so-do-tuan-tu}) và lưu đồ thiết kế ban đầu (Hình~\ref{fig:luu-do-phan-loi}), lệnh điểm danh được ký hiệu là \code{DIEM\_DANH}. Ở giai đoạn cài đặt thực tế trong \code{ProtocolParser} và \code{StudentClient}, nhóm chuẩn hóa gọn thành \code{DIEMDANH} (viết liền không gạch dưới) nhằm giảm lỗi gõ tay khi kiểm thử bằng dòng lệnh.
 \end{chuy}
-
-\begin{mau}
-Mô hình được chọn là hồi quy logistic trên đặc trưng TF-IDF với n-gram bậc
-một và bậc hai, ngưỡng tần suất tối thiểu \code{min\_df} bằng 2 để loại bỏ
-những từ chỉ xuất hiện một lần. Siêu tham số được chọn bằng tìm kiếm lưới
-kết hợp kiểm định chéo năm phần trên tập huấn luyện, không đụng tới tập kiểm
-thử trong quá trình chọn tham số.
-\end{mau}
-
-\begin{luuy}
-Không được dùng tập kiểm thử để chọn siêu tham số. Làm vậy thì con số độ
-chính xác báo cáo sẽ cao hơn thực tế, và em sẽ không giải thích được khi
-hội đồng hỏi tới.
-\end{luuy}

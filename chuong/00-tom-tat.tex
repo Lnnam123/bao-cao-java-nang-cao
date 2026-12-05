@@ -1,33 +1,17 @@
+% !TEX root = ../do-an.tex
 % ---------------------------------------------------------------------
 %  TÓM TẮT
 % ---------------------------------------------------------------------
 \begin{abstract}
 
-\begin{chuy}
-\goiy{tóm tắt khoảng 200 đến 300 từ, đi theo năm ý và mỗi ý một đến hai câu:
-bối cảnh, vấn đề cần giải, cách em giải, kết quả chính kèm con số, và ý
-nghĩa. Đây là phần hội đồng đọc đầu tiên, nên viết sau cùng khi đã có kết
-quả thật. Không đưa trích dẫn và không đưa nội dung chưa có trong báo cáo.}
-\end{chuy}
+Báo cáo trình bày chi tiết kết quả phân tích, thiết kế, cài đặt và kiểm thử hệ thống \textbf{Điểm danh lớp học qua mạng nội bộ} --- Đề tài số 43 thuộc học phần Lập trình Java nâng cao (AJP20101). Thách thức trung tâm của bài toán nằm ở việc tiếp nhận đồng thời yêu cầu điểm danh từ nhiều máy khách sinh viên qua mạng nội bộ (LAN/Wi-Fi), kiểm soát vòng đời phiên có giới hạn thời gian và tự động đóng phiên khi hết hạn, loại bỏ tranh chấp dữ liệu (\textit{Race Condition}) khi chống trùng mã sinh viên, ngăn chặn gian lận điểm danh hộ qua địa chỉ IP và tự động tổng hợp dữ liệu chuyên cần từ tệp CSV.
 
-\begin{mau}
-Nhận dạng loài vật qua ảnh là bài toán có nhiều ứng dụng trong giám sát đa
-dạng sinh học và giáo dục. Thách thức nằm ở chỗ ảnh chụp ngoài thực địa có
-nền phức tạp, điều kiện ánh sáng thay đổi và nhiều loài trông gần giống
-nhau. Đồ án xây dựng một hệ thống nhận dạng loài vật dựa trên mạng nơ-ron
-tích chập, kết hợp học chuyển giao từ mô hình đã tiền huấn luyện và các phép
-tăng cường dữ liệu phù hợp với đặc thù ảnh thực địa. Hệ thống được huấn
-luyện và đánh giá trên tập dữ liệu gồm 12.000 ảnh thuộc 30 loài, đạt độ
-chính xác 91,2\% trên tập kiểm thử độc lập, cao hơn 6,4 điểm phần trăm so
-với mô hình huấn luyện từ đầu. Toàn bộ mô hình được triển khai thành một ứng
-dụng web cho phép người dùng tải ảnh lên và nhận kết quả kèm độ tin cậy
-trong dưới một giây. Kết quả cho thấy học chuyển giao là lựa chọn hợp lý khi
-dữ liệu huấn luyện ở quy mô vừa, và hệ thống đủ nhẹ để chạy trên máy tính
-cá nhân thông thường.
+Nhóm đã áp dụng phương pháp thiết kế kiến trúc 3 tầng phân tách độc lập (\textit{Tầng Giao diện \& Mạng}, \textit{Tầng Nghiệp vụ độc lập} và \textit{Tầng Lưu trữ \& Mô hình dữ liệu}) kết hợp các kỹ thuật hiện đại của Java 21 LTS: bản ghi bất biến \code{record} với compact constructor, kiểu kết quả kín \code{sealed interface KetQua}, bể luồng phục vụ kết nối \code{ExecutorService}, bộ hẹn giờ \code{ScheduledExecutorService}, cấu trúc bảng băm đồng thời \code{ConcurrentHashMap}, \code{java.time} và Java Streams API. Toàn bộ \textbf{15 / 15 chức năng} theo đặc tả đề tài (gồm cả 2 chức năng mở rộng F14 và F15) đã được triển khai hoàn chỉnh, đóng gói thành tệp JAR độc lập và vượt qua \textbf{54 / 54 ca kiểm thử tự động JUnit 5} với tỷ lệ thành công 100\%.
 
 \vspace{0.8em}
-\noindent\textbf{Từ khoá:} mạng nơ-ron tích chập, học chuyển giao, nhận dạng
-ảnh, thị giác máy tính.
-\end{mau}
+\noindent\textbf{Từ khóa:} Lập trình mạng Socket TCP, Java 21 LTS, Đồng bộ hóa đa luồng, \code{ExecutorService}, \code{ConcurrentHashMap}, \code{ScheduledExecutorService}, Java Streams API, Điểm danh mạng nội bộ.
+
+\vspace{0.4em}
+\noindent\textbf{Kho mã nguồn GitHub:} \url{https://github.com/Lnnam123/project-diem-danh-sinh-vien-qua-mang-noi-bo}
 
 \end{abstract}

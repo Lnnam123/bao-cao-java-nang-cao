@@ -1,89 +1,68 @@
-% ---------------------------------------------------------------------
-%  CHƯƠNG 2 — CƠ SỞ LÝ THUYẾT VÀ CÔNG NGHỆ
-% ---------------------------------------------------------------------
+% !TEX root = ../do-an.tex
+% =====================================================================
+%  CHƯƠNG 2: CƠ SỞ LÝ THUYẾT VÀ CÔNG NGHỆ
+% =====================================================================
 \chapter{Cơ sở lý thuyết và công nghệ}
-\label{ch:coso}
+\label{chap:lythuyet}
 
 \begin{muctieu}
-Chương này trình bày các kiến thức nền tảng gồm thuật toán và mô hình trí
-tuệ nhân tạo được dùng, cùng danh mục công cụ và thư viện để xây dựng hệ thống.
+Trình bày các kiến thức lý thuyết nền tảng được vận dụng trong đề tài gồm lập trình mạng Socket TCP, giao thức văn bản hướng dòng, đồng bộ hóa đa luồng, lập lịch hẹn giờ, Java Streams API và các tính năng hiện đại của Java 21, cùng bảng công cụ phát triển và so sánh các phương pháp tiếp cận liên quan.
 \end{muctieu}
 
-\section{Kiến thức nền tảng}
+\section{Kiến thức nền tảng Java 21 và Mạng TCP}
 
-\begin{chuy}
-\goiy{trình bày ngắn gọn lý thuyết của thuật toán hay mô hình mà em dùng,
-ví dụ phân lớp, mạng nơ-ron, cây quyết định, thuật toán tìm kiếm heuristic.
-Chỉ nêu phần liên quan trực tiếp tới đồ án, kèm công thức nếu cần. Đây không
-phải chương chép lại giáo trình.}
-\end{chuy}
+Hệ thống được xây dựng dựa trên kiến thức tổng hợp của 6 chương trong giáo trình Lập trình Java nâng cao~\cite{DoPhucHao2026}. Trong mô hình Client--Server qua TCP, máy chủ gắn vào một cặp \textit{(địa chỉ IP, cổng)} cố định bằng \code{ServerSocket} để lắng nghe kết nối, còn mỗi máy khách chủ động khởi tạo kết nối bằng \code{Socket}. Giao thức TCP bảo đảm dòng byte tin cậy, đúng thứ tự và tự gửi lại gói tin khi thất lạc, phù hợp với nghiệp vụ điểm danh nơi mỗi lượt xác nhận của sinh viên không được phép mất dữ liệu.
 
-\begin{dinhnghia}[Phân lớp văn bản]
-Phân lớp văn bản \en{(text classification)} là bài toán gán cho một đoạn văn
-bản $x$ một nhãn $y$ trong tập nhãn hữu hạn $\mathcal{Y}$. Bộ phân lớp học
-một hàm $f: x \mapsto y$ từ dữ liệu huấn luyện đã gán nhãn.
+\begin{dinhnghia}[Giao thức văn bản hướng dòng (Stream-based Text Protocol)]
+Là giao thức truyền thông dựa trên luồng ký tự thuần túy (UTF-8), trong đó mỗi thông điệp yêu cầu và phản hồi được phân tách bằng ký tự xuống dòng (\code{\textbackslash n} hoặc \code{\textbackslash r\textbackslash n}). Mỗi dòng bắt đầu bằng một từ khóa lệnh (\code{DIEMDANH}, \code{STATUS}, \code{PING}), theo sau là các tham số cách nhau bởi khoảng trắng.
 \end{dinhnghia}
 
-\begin{mau}
-Một hướng tiếp cận phổ biến là biểu diễn văn bản theo mô hình túi từ
-\en{(bag of words)} kết hợp trọng số TF-IDF, sau đó dùng bộ phân lớp tuyến
-tính. Trọng số TF-IDF của từ $t$ trong văn bản $d$ được tính theo công thức
+Để phục vụ nhiều máy khách gửi điểm danh đồng thời mà không tạo số lượng luồng không kiểm soát, Java cung cấp bộ khung \code{java.util.concurrent} gồm bể luồng \code{ExecutorService} (tái sử dụng một số luồng cố định) và bộ lập lịch \code{ScheduledExecutorService} (thực thi tác vụ trễ hoặc định kỳ như tự động đóng phiên khi hết hạn)~\cite{Goetz2006}. Khi nhiều luồng cùng truy cập trạng thái dùng chung (tập mã sinh viên có mặt, bản đồ IP đã điểm danh, trạng thái phiên), việc bảo vệ tính nhất quán dữ liệu là yêu cầu sống còn.
+
+\begin{dinhnghia}[Tranh chấp dữ liệu (Race Condition) và Đồng bộ hóa]
+\textbf{Race Condition} xảy ra khi nhiều luồng cùng đọc và ghi lên một tài nguyên chia sẻ mà kết quả cuối cùng phụ thuộc vào thứ tự xen kẽ ngẫu nhiên của bộ lập lịch hệ điều hành (ví dụ hai yêu cầu cùng mã sinh viên hoặc cùng địa chỉ IP đến cùng mili-giây). \\
+\textbf{Đồng bộ hóa} giải quyết vấn đề này bằng các cấu trúc an toàn luồng (\code{ConcurrentHashMap}, \code{CopyOnWriteArrayList}), khóa nội tại \code{synchronized} bảo vệ vùng tới hạn, và từ khóa \code{volatile} bảo đảm tính nhìn thấy tức thì của cờ trạng thái giữa các luồng.
+\end{dinhnghia}
+
+Để giải quyết bài toán thống kê chuyên cần theo buổi (\code{F10}) và tổng hợp cảnh báo chuyên cần cả kỳ (\code{F15}), hệ thống sử dụng Java Streams API kết hợp \code{Comparator} để tính toán theo công thức:
 \begin{equation}
-\mathrm{tfidf}(t, d) = \mathrm{tf}(t, d) \cdot \log\frac{N}{1 + \mathrm{df}(t)},
-\label{eq:tfidf}
+  T_{\text{vắng}}(s) = \frac{1}{|B|} \sum_{b \in B} \mathbf{1}\bigl(s \notin C_b\bigr) \times 100\%, \qquad
+  T_{\text{chuyên cần}}(s) = 100\% - T_{\text{vắng}}(s)
+  \label{eq:chuyencan}
 \end{equation}
-trong đó $\mathrm{tf}(t,d)$ là tần suất từ $t$ trong văn bản $d$, $N$ là
-tổng số văn bản và $\mathrm{df}(t)$ là số văn bản có chứa từ $t$. Thừa số
-logarit trong~\eqref{eq:tfidf} làm giảm trọng số của những từ xuất hiện ở
-hầu hết văn bản, vốn ít giá trị phân biệt.
-\end{mau}
+trong đó $B$ là tập hợp các buổi điểm danh đã lưu trong thư mục lịch sử ($|B| > 0$), $C_b$ là tập mã sinh viên có mặt trong buổi $b$, và $\mathbf{1}(s \notin C_b)$ bằng $1$ nếu sinh viên $s$ vắng buổi $b$ (bằng $0$ nếu có mặt). Những sinh viên thỏa mãn điều kiện biên $T_{\text{vắng}}(s) \ge 20\%$ (tương đương $T_{\text{chuyên cần}}(s) \le 80\%$) được đưa vào danh sách cảnh báo và sắp xếp giảm dần theo tỷ lệ vắng, sau đó tăng dần theo mã sinh viên.
 
 \begin{ghinho}
-Với dữ liệu vừa và nhỏ, các mô hình tuyến tính như hồi quy logistic hay máy
-vec-tơ hỗ trợ thường cho kết quả tốt mà chi phí huấn luyện thấp, rất hợp với
-phạm vi một đồ án học phần.
+Trong Java 21, \code{record} đảm bảo tính bất biến (\textit{Immutability}) và tự sinh \code{equals}/\code{hashCode} chuẩn hợp đồng~\cite{Bloch2018}, kết hợp với \code{sealed interface} (\code{KetQua}) giúp truyền dữ liệu và trạng thái xử lý giữa các luồng mạng an toàn mà không lo bị thay đổi ngoài ý muốn.
 \end{ghinho}
 
-\section{Công cụ và thư viện}
+\section{Công cụ và môi trường phát triển}
 
-\begin{chuy}
-\goiy{liệt kê ngôn ngữ, framework và thư viện chính, ghi rõ phiên bản và vai
-trò từng thành phần. Bảng phiên bản chính là thứ giúp người khác chạy lại
-được sản phẩm của em.}
-\end{chuy}
+Bảng~\ref{tab:cong-cu} liệt kê danh mục công cụ và thư viện chính thức được sử dụng trong suốt quá trình xây dựng và kiểm thử đề tài.
 
 \begin{table}[H]
 \centering
-\caption{Công cụ và thư viện sử dụng trong đồ án.}
-\label{tab:congcu}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\bfseries\color{daunavy}}l >{\color{daumaroon}}l l}
+\caption{Danh mục công cụ và thư viện sử dụng trong bài tập lớn.}
+\label{tab:cong-cu}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X @{}}
 \toprule
-\rowcolor{gray100}\bfseries\color{daunavy}Thành phần & \bfseries\color{daumaroon}Phiên bản & \bfseries\color{daunavy}Vai trò \\
+\textbf{Thành phần} & \textbf{Phiên bản} & \textbf{Vai trò trong bài tập lớn} \\
 \midrule
-Python       & 3.11 & Ngôn ngữ lập trình chính \\
-scikit-learn & 1.4  & Huấn luyện và đánh giá mô hình học máy \\
-pandas       & 2.2  & Đọc và xử lý dữ liệu dạng bảng \\
-underthesea  & 6.x  & Tách từ tiếng Việt \\
-Flask        & 3.0  & Xây dựng giao diện web demo \\
+\textbf{Java Development Kit} & JDK 21 LTS & Trình biên dịch (\code{javac}), máy ảo thực thi (\code{java}) và đóng gói \code{jar}; hỗ trợ \code{record}, \code{sealed interface}, \code{switch expression}~\cite{OracleJDK21}. \\
+\textbf{JUnit Platform Console} & 1.10.2 Standalone & Khung kiểm thử tự động chạy 54 ca kiểm thử đơn vị và tích hợp qua dòng lệnh (\code{kiemthu.bat})~\cite{JUnit5Guide}. \\
+\textbf{Visual Studio Code} & Bản mới nhất & Môi trường lập trình Java, soạn thảo LaTeX, chạy PowerShell và kiểm tra mã nguồn. \\
+\textbf{Draw.io (diagrams.net)} & Chuẩn `.drawio` & Thiết kế 5 sơ đồ hệ thống (phân rã chức năng, kiến trúc 3 tầng, UML, tuần tự, lưu đồ phần lõi). \\
+\textbf{Git / GitHub} & 2.40+ & Quản lý phiên bản mã nguồn, theo dõi tiến độ nhóm và xuất lịch sử \code{git-log.txt}. \\
 \bottomrule
-\end{tabular*}
+\end{tabularx}
 \end{table}
 
-\section{Các công trình liên quan}
+\section{Các phương pháp tiếp cận liên quan}
 
-\begin{chuy}
-\goiy{tóm tắt hai đến ba cách làm sẵn có cho bài toán của em, kèm trích dẫn
-bằng lệnh \code{cite} với khoá khai báo trong file \code{refs.bib}. Nêu rõ em
-kế thừa gì và làm khác gì. Mục này không bắt buộc nhưng làm báo cáo có chiều
-sâu hơn hẳn.}
-\end{chuy}
-
-\begin{mau}
-Các nghiên cứu về phân tích cảm xúc tiếng Việt thường đi theo hai hướng.
-Hướng thứ nhất dùng đặc trưng thủ công kết hợp mô hình tuyến tính, ưu điểm
-là nhẹ và dễ giải thích~\cite{HoangKiem}. Hướng thứ hai dùng mô hình học sâu
-tiền huấn luyện cho độ chính xác cao hơn nhưng đòi hỏi tài nguyên tính toán
-lớn~\cite{Krizhevsky2012}. Đồ án này
-chọn hướng thứ nhất làm cơ sở, đồng thời so sánh với một mô hình mạnh hơn để
-thấy rõ đánh đổi giữa độ chính xác và chi phí.
-\end{mau}
+Khi thiết kế tầng truyền thông cho ứng dụng mạng điểm danh, nhóm đã cân nhắc ba hướng tiếp cận chính của lập trình mạng Java~\cite{DoPhucHao2026}:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{UDP (\code{DatagramSocket}):} Tốc độ gửi nhẹ, không cần bắt tay, nhưng phi kết nối và có thể mất gói tin mà không có thông báo. Nếu áp dụng cho điểm danh sẽ phải tự cài cơ chế đánh số thứ tự và gửi lại gói xác nhận (ACK), làm tăng độ phức tạp không cần thiết.
+  \item \textbf{TCP kết hợp tuần tự hóa đối tượng (\code{Serializable} / \code{ObjectStream}):} Tiện lợi khi gửi trực tiếp đối tượng Java phức tạp, nhưng buộc cả máy chủ lẫn máy khách phải chia sẻ đúng cùng phiên bản lớp (\code{serialVersionUID}), khó kiểm thử trực tiếp bằng công cụ dòng lệnh và tiềm ẩn rủi ro bảo mật khi giải tuần tự hóa dữ liệu từ mạng.
+  \item \textbf{TCP kết hợp giao thức văn bản UTF-8 theo dòng (Lựa chọn của nhóm):} Giữ trọn độ tin cậy của TCP, cấu trúc gói lệnh rõ ràng, dễ kiểm thử độc lập bằng \code{ProtocolParserTest}, tránh rủi ro giải tuần tự hóa nhị phân và có thể dễ dàng mở rộng cho các máy khách viết bằng ngôn ngữ khác trong tương lai.
+\end{itemize}

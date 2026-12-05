@@ -1,30 +1,25 @@
 % !TEX program = xelatex
 % =====================================================================
-%  BÁO CÁO ĐỒ ÁN TRÍ TUỆ NHÂN TẠO, HỌC PHẦN AIP202
+%  BÁO CÁO BÀI TẬP LỚN LẬP TRÌNH JAVA NÂNG CAO (AJP20101)
+%  Đề tài 43: Xây dựng hệ thống điểm danh lớp học qua mạng nội bộ
 %  Khoa Công nghệ Thông tin, Trường Đại học Kiến trúc Đà Nẵng
-%
-%  Build:  latexmk -xelatex do-an.tex
-%  Overleaf: Menu > Compiler > XeLaTeX, rồi bấm Recompile.
-%
-%  Khung tài liệu chuyển thể từ mẫu đồ án của Trường Đại học Nha Trang
-%  (github.com/nd-hung/thesis-template, tác giả TS. Nguyễn Đình Hưng).
-%  Toàn bộ nhận diện, phông chữ, bảng màu, trang bìa và cấu trúc chương
-%  được thay theo chuẩn của DAU và theo đề cương học phần AIP202.
 % =====================================================================
-% \documentclass phải nằm ở file này, không được chuyển vào settings.tex,
-% vì Overleaf dò file chính bằng cách tìm file có chứa \documentclass.
 \documentclass[12pt, a4paper, oneside]{book}
 \input{styles/settings}
 
+% Giãn dòng chuẩn báo cáo học thuật (1.3)
+\linespread{1.3}
+
 % =====================================================================
-%  PHẦN EM ĐIỀN: thông tin đồ án
+%  THÔNG TIN ĐỒ ÁN / BÀI TẬP LỚN
 % =====================================================================
-% Loại báo cáo
-\crname{BÁO CÁO ĐỒ ÁN JAVA NÂNG CAO}
+% Loại báo cáo (trang bìa) và tiêu đề ngắn trên header mỗi trang
+\crname{BÁO CÁO BÀI TẬP LỚN}
+\crshort{BÁO CÁO BÀI TẬP LỚN JAVA NÂNG CAO}
 % Học phần
-\cmonhoc{Học phần AJP201 \textperiodcentered{} 3 tín chỉ}
-% Tên đề tài. Dùng \\ để ngắt dòng cho cân đối trên bìa.
-\ctname{ĐIỂM DANH LỚP HỌC QUA MẠNG NỘI BỘ}
+\cmonhoc{HỌC PHẦN: LẬP TRÌNH JAVA NÂNG CAO (AJP20101)}
+% Tên đề tài. Dùng \\ để ngắt dòng cân đối trên bìa.
+\ctname{ĐỀ TÀI 43: XÂY DỰNG HỆ THỐNG ĐIỂM DANH\\ LỚP HỌC QUA MẠNG NỘI BỘ}
 % Họ tên sinh viên và mã số sinh viên
 \cstuname{Lê Nhật Nam}
 \cmssv{2451220077}
@@ -40,17 +35,17 @@
 \cttime{2026--2027}
 % Khoa quản lý
 \csdeptname{KHOA CÔNG NGHỆ THÔNG TIN}
-% Nơi thực hiện
+% Nơi thực hiện và ngày hoàn thành
 \csplace{Đà Nẵng}
+\cngaynop{ngày 06 tháng 12 năm 2026}
 
 \begin{document}
 
-% Bìa trang trọng có khung kép. Muốn dùng bìa hiện đại theo bộ giáo
-% trình của khoa thì thay dòng dưới bằng \coverpagehiendai
+% Trang bìa: không đánh số trang (pagestyle empty trong \coverpage)
 \coverpage
 
 % ---------------------------------------------------------------------
-%  PHẦN ĐẦU: đánh số trang bằng số La Mã thường
+%  PHẦN ĐẦU: đánh số trang bằng số La Mã thường (i, ii, iii, ...)
 % ---------------------------------------------------------------------
 \frontmatter
 \dauPageStyle
@@ -59,14 +54,12 @@
 \input{chuong/00-loi-cam-on}
 \input{chuong/00-tom-tat}
 
+\cleardoublepage
+\markboth{Mục lục}{}
 \tableofcontents
-\listoffigures
-\listoftables
-% Bỏ dòng dưới nếu đồ án của em không có giải thuật nào
-\listofalgorithms
 
 % ---------------------------------------------------------------------
-%  THÂN BÁO CÁO: sáu chương theo quy cách của học phần
+%  THÂN BÁO CÁO: 6 chương chính, đánh số trang Ả Rập (1, 2, 3, ...)
 % ---------------------------------------------------------------------
 \mainmatter
 \dauPageStyle
@@ -78,19 +71,14 @@
 \input{chuong/05-ket-qua-danh-gia}
 \input{chuong/06-ket-luan}
 
-% Chương tra cứu quy cách trình bày. XOÁ DÒNG DƯỚI khi nộp bản chính
-% thức, vì đây chỉ là sổ tra cứu chứ không phải một chương của báo cáo.
-\input{chuong/99-quy-cach-trinh-bay}
-
 % ---------------------------------------------------------------------
 %  TÀI LIỆU THAM KHẢO VÀ PHỤ LỤC
 % ---------------------------------------------------------------------
 \backmatter
 
-% \phantomsection tạo mốc neo riêng cho mục lục, nếu thiếu thì hyperref
-% báo trùng neo giữa dấu trang và dấu trang cha.
 \cleardoublepage
 \phantomsection
+\markboth{Tài liệu tham khảo}{}
 \addcontentsline{toc}{chapter}{Tài liệu tham khảo}
 \bibliographystyle{plain}
 \bibliography{refs}
